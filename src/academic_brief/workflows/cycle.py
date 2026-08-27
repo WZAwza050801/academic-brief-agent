@@ -13,7 +13,9 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 import structlog
 
@@ -29,6 +31,7 @@ from .daily_digest import DailyDigestResult, run_daily_digest
 from .discovery import DiscoveryReport, run_discovery
 from .fulltext_pipeline import FulltextReport, run_fulltext_pipeline
 from .topic_tagging import TaggingReport, run_topic_tagging
+from .weekly_digest import WeeklyResult, run_weekly
 
 log = structlog.get_logger("cycle")
 
@@ -81,6 +84,7 @@ class CycleResult:
     tagging: TaggingReport | None = None
     digest: DailyDigestResult | None = None
     alerts: AlertCycleReport | None = None
+    weekly: WeeklyResult | None = None
     errors: list[str] = field(default_factory=list)
 
     def render_text(self) -> str:
@@ -109,6 +113,8 @@ class CycleResult:
             )
         if self.alerts:
             lines.append(f"  {self.alerts.render_text()}")
+        if self.weekly:
+            lines.append(f"  {self.weekly.render_text()}")
         for e in self.errors:
             lines.append(f"  ERROR: {e}")
         return "\n".join(lines)
@@ -154,10 +160,25 @@ def run_full_daily_cycle(
         result.errors.append(f"daily_digest: {exc}")
         log.error("cycle.digest_failed", error=str(exc), run_id=run_id)
 
+    # 周报：周一随日报产出（§14.3；幂等键按 ISO 周，非周一自动跳过）
+    if datetime.now(UTC).isoweekday() == 1 or os.environ.get("FORCE_WEEKLY"):
+        try:
+            import os as _os
+
+            result.weekly = run_weekly(
+                factory,
+                s,
+                email_smtp_url=_os.environ.get("SMTP_URL"),
+                email_sender=_os.environ.get("SMTP_SENDER"),
+                email_recipient=_os.environ.get("WEEKLY_RECIPIENT"),
+                run_id=run_id,
+            )
+        except Exception as exc:  # noqa: BLE001
+            result.errors.append(f"weekly: {exc}")
+            log.error("cycle.weekly_failed", error=str(exc), run_id=run_id)
+
     # 高优先级提醒（§14.1 高频发现流后半；24h 幂等，日报后跑不重复）
     try:
-        import os
-
         from ..sources.github_signals import GithubSignalAdapter
 
         gh_token = os.environ.get("GITHUB_TOKEN")

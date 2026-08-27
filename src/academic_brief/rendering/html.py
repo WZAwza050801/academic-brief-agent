@@ -34,20 +34,33 @@ class HtmlRenderer:
     def template_version(self) -> str:
         return self._template_version
 
-    def render_daily(self, digest: dict) -> str:
-        """日报与重大提醒共用同一版式（同构的 items 渲染）。"""
-        if digest.get("digest_type") not in ("daily", "major_alert"):
+    def _render(self, digest: dict, template_name: str, allowed: tuple[str, ...]) -> str:
+        if digest.get("digest_type") not in allowed:
             raise RenderError(
-                f"expected daily/major_alert digest, got {digest.get('digest_type')!r}"
+                f"expected {'/'.join(allowed)} digest, got {digest.get('digest_type')!r}"
             )
         try:
-            template = self._env.get_template("daily.html.j2")
+            template = self._env.get_template(template_name)
         except jinja2.TemplateNotFound as exc:
             raise RenderError(f"template missing: {exc}") from exc
         try:
             return template.render(digest=digest)
         except jinja2.TemplateError as exc:
             raise RenderError(f"template error: {exc}") from exc
+
+    def render_daily(self, digest: dict) -> str:
+        """日报与重大提醒共用同一版式（同构的 items 渲染）。"""
+        return self._render(digest, "daily.html.j2", ("daily", "major_alert"))
+
+    def render_weekly(self, digest: dict) -> str:
+        """周报版式（§12.3 结构 + 打印 CSS）。"""
+        return self._render(digest, "weekly.html.j2", ("weekly",))
+
+    def write_weekly(self, digest: dict, out_path: Path) -> Path:
+        html = self.render_weekly(digest)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(html, encoding="utf-8")
+        return out_path
 
     def write_daily(self, digest: dict, out_path: Path) -> Path:
         html = self.render_daily(digest)

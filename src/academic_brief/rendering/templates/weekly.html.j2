@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学术快报·周报 · {{ digest['generated_at'][:10] }}</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#666; --line:#ddd; --accent:#0f5d5d; --bg:#fafaf8; }
+  * { box-sizing:border-box; }
+  body { font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif; color:var(--ink);
+         background:var(--bg); max-width:860px; margin:0 auto; padding:2rem 1.2rem; line-height:1.8; }
+  header { border-bottom:4px double var(--ink); margin-bottom:1.6rem; }
+  h1 { font-size:1.8rem; margin:.2rem 0; }
+  .meta { color:var(--muted); font-size:.85rem; }
+  h2 { font-size:1.2rem; margin:2rem 0 .7rem; border-left:4px solid var(--accent); padding-left:.6rem; }
+  h3 { font-size:1rem; margin:1.1rem 0 .3rem; }
+  .exec { background:#fff; border:1px solid var(--line); padding:1rem 1.2rem; font-size:1.05rem; }
+  .trend { background:#f2f7f7; border-left:3px solid var(--accent); padding:.7rem 1rem; margin:.6rem 0;
+           font-size:.95rem; }
+  .badge { display:inline-block; font-size:.72rem; padding:.05rem .5rem; border:1px solid var(--line);
+           border-radius:999px; color:var(--muted); margin-right:.35rem; }
+  .badge.preprint { border-color:#b7791f; color:#b7791f; }
+  section.featured { margin:1.4rem 0; }
+  .idx li { margin:.3rem 0; }
+  .community li { font-size:.88rem; color:#333; }
+  footer { margin-top:2.5rem; border-top:1px solid var(--line); padding-top:.8rem;
+           font-size:.78rem; color:var(--muted); }
+  a { color:var(--accent); }
+  /* 打印 CSS（§24 可打印 PDF） */
+  @media print {
+    body { max-width:none; background:#fff; padding:0; font-size:11pt; }
+    section.featured { page-break-inside: avoid; }
+    h2 { page-break-after: avoid; }
+    a { color:#000; text-decoration:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">生物医学工程 × 深度学习 · 学术快报 · 周报（自动生成）</div>
+  <h1>本周研究综述</h1>
+  <div class="meta">覆盖窗口 {{ digest['coverage_window']['from'][:10] }} —
+    {{ digest['coverage_window']['to'][:10] }} · 生成于 {{ digest['generated_at'][:16].replace('T',' ') }}</div>
+</header>
+
+<h2>执行摘要</h2>
+<p class="exec">{{ digest['situation_summary'] }}</p>
+
+<h2>本周趋势</h2>
+{% set ns = namespace(count=0) %}
+{% for sec in digest['topic_sections'] if sec.trend_note %}
+  <div class="trend"><strong>{{ sec.title }}</strong> — {{ sec.trend_note }}</div>
+  {% set ns.count = ns.count + 1 %}
+{% endfor %}
+{% if ns.count == 0 %}
+  <p class="meta">本期未检测到多论文共现趋势（结构化索引版）。</p>
+{% endif %}
+
+<h2>重点论文深读</h2>
+{% for item in digest['items'] if item.tier == 'featured' %}
+<section class="featured">
+  {% if item.paper_brief.publication_status == 'preprint' %}<span class="badge preprint">预印本</span>
+  {% elif item.paper_brief.publication_status == 'peer_reviewed' %}<span class="badge">同行评审</span>
+  {% else %}<span class="badge">状态未知</span>{% endif %}
+  {% for t in item.paper_brief.topics %}<span class="badge">{{ t }}</span>{% endfor %}
+  <h3>{{ item.paper_brief.title }}</h3>
+  <p><strong>{{ item.paper_brief.one_sentence }}</strong></p>
+  <p><span class="meta">问题：</span>{{ item.paper_brief.problem }}</p>
+  <p><span class="meta">方法：</span>{{ item.paper_brief.method }}</p>
+  {% if item.paper_brief.main_findings %}
+  <ul>{% for f in item.paper_brief.main_findings %}<li>{{ f.statement }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if item.paper_brief.limitations %}<p class="meta">局限：{{ item.paper_brief.limitations | join('；') }}</p>{% endif %}
+</section>
+{% endfor %}
+
+<h2>社区关注与代码生态</h2>
+{% if digest['rising_community_items'] %}
+<ul class="community">
+{% for c in digest['rising_community_items'] %}
+  <li>{{ c.source }} · {{ c.note }} · <a href="{{ c.evidence_url }}">{{ c.evidence_url }}</a></li>
+{% endfor %}
+</ul>
+{% else %}<p class="meta">本周无社区信号观测。</p>{% endif %}
+
+<h2>论文索引（按专题）</h2>
+{% for sec in digest['topic_sections'] %}
+<h3>{{ sec.title }}（{{ sec.entries | length }} 篇）</h3>
+<ol class="idx" type="1">
+{% for e in sec.entries %}
+  <li>{{ e.paper_brief.title }} — {{ e.paper_brief.one_sentence }}
+    <span class="meta">（{{ e.paper_brief.publication_status }} · 置信 {{ e.paper_brief.confidence }}）</span></li>
+{% endfor %}
+</ol>
+{% endfor %}
+
+<footer>
+  {{ digest['auto_generated_notice'] }}<br>
+  模板 {{ digest['provenance']['template_version'] }} · 趋势方法 {{ digest['provenance'].get('trends','') }} ·
+  生成物与日报共用同一内容契约（digest schema {{ digest['provenance']['schema_version'] }}）
+</footer>
+</body>
+</html>

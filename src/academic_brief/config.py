@@ -38,7 +38,9 @@ class Settings:
     templates_dir: Path = REPO_ROOT / "src" / "academic_brief" / "rendering" / "templates"
     # 测试用 BRIEF_OUTPUT_DIR 重定向，避免污染正式产物目录
     output_dir: Path = field(
-        default_factory=lambda: Path(os.environ.get("BRIEF_OUTPUT_DIR") or REPO_ROOT / "local_output")
+        default_factory=lambda: Path(
+            os.environ.get("BRIEF_OUTPUT_DIR") or REPO_ROOT / "local_output"
+        )
     )
     # 公网基址（§15.2：飞书链接只指向已发布页面；未配置则卡片不携带链接）
     public_base_url: str | None = field(
