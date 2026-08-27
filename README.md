@@ -30,6 +30,7 @@ Agent 只负责需要语义判断的环节，全自动发布必须先过机器�
 - 产品：`docs/product/PRODUCT.md`　架构：`docs/architecture/ARCHITECTURE.md`
 - 数据模型：`docs/architecture/DATA_MODEL.md`　来源注册表：`docs/SOURCE_REGISTRY.md`
 - 评测：`docs/evaluation/EVALUATION.md`　ADR：`docs/adr/`　Runbook：`docs/runbooks/`
+- **v1 就绪度**：`docs/v1-readiness.md`（§25 逐条核对）
 - Agent 工作约定：`AGENTS.md`
 
 ## 目录结构
