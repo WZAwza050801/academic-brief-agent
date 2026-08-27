@@ -30,6 +30,16 @@ enforce_admins: true, allow_force_pushes: false, allow_deletions: false
 - 远端绊线：若发生直推，Actions 里 `main-merge-guard` workflow 显示红叉，
   错误信息含 commit SHA；处置 = revert + 重新走 PR（参考 S2a 处置 cd50783）。
 
+## 事故记录
+
+- 2026-08-28（S3–S5 合并后修正）：PR #3–#6 的四次合并推送**全部误红**。
+  原因：guard job 只声明 `pull-requests: read`，而 `gh pr list --json
+  mergeCommit` 经 GraphQL 读 commit 对象需要 `contents: read`（Actions 日志
+  报 `Resource not accessible by integration ... mergeCommit`）。
+  修复：main-guard.yml 补 `contents: read` + 合并索引延迟重试（5×15s；
+  直推永远不会获得 PR 关联，重试只是白等，最终仍正确拒绝）。
+  历史误红运行保留为审计痕迹，不重跑（rerun 会沿用旧 ref 的 workflow）。
+
 ## 紧急直推（仅事故恢复）
 
 ```
