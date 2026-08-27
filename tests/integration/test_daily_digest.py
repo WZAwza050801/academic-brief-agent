@@ -208,7 +208,9 @@ def test_daily_closes_on_publish_and_feishu_retry_later(clean_db):
     run_fulltext_pipeline(factory, make_transport(), "t@example.org", run_id=str(uuid.uuid4()))
     run_topic_tagging(factory, limit=50, run_id=str(uuid.uuid4()))
 
-    now = datetime.now(UTC)
+    # 固定时刻：now+2h/+3h 不得跨 UTC 午夜，否则 date_key 轮换、幂等键全变，
+    # "同日封闭"测试在 21:00–24:00 UTC 窗口运行时会假失败（2026-08-28 实证）。
+    now = datetime(2026, 8, 27, 12, 30, tzinfo=UTC)
     # 第一次：无 webhook → html sent / feishu skipped
     r1 = run_daily_digest(factory, settings, webhook_url=None, run_id=str(uuid.uuid4()), now=now)
     assert r1.feishu == "skipped" and r1.items >= 1
@@ -265,3 +267,40 @@ def test_daily_digest_without_webhook_records_skipped(clean_db):
             a for a in s.execute(select(DeliveryAttempt)).scalars().all() if a.channel == "feishu"
         )
         assert feishu_attempt.status == "skipped"
+
+
+def test_digest_records_real_analyzer_version(clean_db, monkeypatch):
+    """S3（审查 P1-5）：digests 溯源必须记录实际运行的分析器版本，
+    而不是 import 期写死的 rule-analyzer.v1——ANALYZER=llm 时那等于审计记录撒谎。"""
+    import academic_brief.workflows.daily_digest as dd
+    from academic_brief.agents.factory import AnalyzerSelection
+    from academic_brief.agents.rule_analyzer import analyze_paper
+
+    calls = {"n": 0}
+
+    def stub_analyze(meta, spans):
+        calls["n"] += 1
+        return analyze_paper(meta, spans)
+
+    monkeypatch.setattr(
+        dd,
+        "get_analyzer",
+        lambda: AnalyzerSelection(stub_analyze, "stub-analyzer.v9", "stub-prompt.v9"),
+    )
+
+    factory = make_factory()
+    _seed(factory)
+    settings = load_settings()
+    run_fulltext_pipeline(factory, make_transport(), "t@example.org", run_id=str(uuid.uuid4()))
+    run_topic_tagging(factory, limit=50, run_id=str(uuid.uuid4()))
+
+    r = dd.run_daily_digest(
+        factory, settings, webhook_url=None, run_id=str(uuid.uuid4()), now=datetime.now(UTC)
+    )
+    assert r.items >= 1
+    # 每个候选调用一次（失败篇在分析器内部抛错，也计一次调用）
+    assert calls["n"] == r.items + len(r.dropped_works)
+    with factory() as s:
+        row = s.execute(select(Digest).where(Digest.digest_type == "daily")).scalars().one()
+        assert row.model_versions["analysis"] == "stub-analyzer.v9"
+        assert row.prompt_versions["analyzer"] == "stub-prompt.v9"

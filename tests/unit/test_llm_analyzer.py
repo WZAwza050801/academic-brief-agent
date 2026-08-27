@@ -1,4 +1,4 @@
-"""LLM 分析器（E1/E3）：证据纪律、修复机会、数值核验、工厂回退。全离线。"""
+"""LLM 分析器（E1/E3）：证据纪律、修复机会、数值核验、退避重试、工厂回退。全离线。"""
 
 from __future__ import annotations
 
@@ -15,11 +15,14 @@ class FakeTransport:
     def __init__(self, replies: list[str]):
         self.replies = list(replies)
         self.calls: list[dict] = []
+        self.failures: list[tuple[int, str, dict[str, str]]] = []
 
     def post_json(self, url, headers, payload):
         self.calls.append(payload)
+        if self.failures:
+            return self.failures.pop(0)
         body = json.dumps({"choices": [{"message": {"content": self.replies.pop(0)}}]})
-        return 200, body
+        return 200, body, {}
 
 
 def meta() -> WorkMeta:
@@ -126,12 +129,104 @@ def test_parse_jsonish_strips_fences():
 
 
 def test_factory_default_rule_and_llm_fallback(monkeypatch):
-    _, version = get_analyzer()
-    assert version == "rule-analyzer.v1"
+    sel = get_analyzer()
+    assert sel.model_version == "rule-analyzer.v1"
+    assert sel.prompt_version == "none.v0"
     monkeypatch.setenv("ANALYZER", "llm")
     monkeypatch.delenv("LLM_API_KEY", raising=False)
-    _, version = get_analyzer()  # key 缺失 → 回退 rule
-    assert version == "rule-analyzer.v1"
+    sel = get_analyzer()  # key 缺失 → 回退 rule
+    assert sel.model_version == "rule-analyzer.v1"
     monkeypatch.setenv("LLM_API_KEY", "sk-x")
-    _, version = get_analyzer()
-    assert version == "llm-analyzer.v1"
+    sel = get_analyzer()
+    assert sel.model_version == "llm-analyzer.v1"
+    assert sel.prompt_version == "analyze_paper.v1"
+
+
+# ---- S3：429/5xx 指数退避重试（§17.3）----
+
+
+def _retry_client(transport, sleeper) -> LlmClient:
+    return LlmClient(
+        "sk-test", "https://fake/v1", "fake-model", transport=transport, sleeper=sleeper
+    )
+
+
+def test_retry_429_then_success():
+    t = FakeTransport([json.dumps(_valid_fields(), ensure_ascii=False)])
+    t.failures = [
+        (429, "rate limited", {}),
+        (429, "rate limited", {"retry-after": "7"}),
+        (500, "boom", {}),
+    ]
+    delays: list[float] = []
+    client = _retry_client(t, delays.append)
+    az = LlmAnalyzer(client)
+    brief = az.analyze(meta(), spans())
+    assert brief["confidence"] == "medium"
+    assert len(t.calls) == 4  # 3 次失败 + 1 次成功
+    assert delays[0] == 1.0  # 指数退避起步
+    assert delays[1] == 7.0  # 尊重 Retry-After（≥ 指数值）
+    assert delays[2] == 4.0  # 指数继续
+
+
+def test_retry_transport_error_then_success():
+    t = FakeTransport([json.dumps(_valid_fields(), ensure_ascii=False)])
+    t.failures = [(0, "transport-error: x", {})]
+    delays: list[float] = []
+    az = LlmAnalyzer(_retry_client(t, delays.append))
+    az.analyze(meta(), spans())
+    assert len(t.calls) == 2
+    assert delays == [1.0]
+
+
+def test_non_retryable_4xx_fails_immediately():
+    t = FakeTransport([])
+    t.failures = [(400, "bad request", {})]
+    delays: list[float] = []
+    az = LlmAnalyzer(_retry_client(t, delays.append))
+    with pytest.raises(AnalysisError, match="llm http 400"):
+        az.analyze(meta(), spans())
+    assert len(t.calls) == 1  # 不重试
+    assert delays == []
+
+
+def test_retry_exhaustion_raises():
+    t = FakeTransport([])
+    t.failures = [(503, "down", {})] * 10
+    delays: list[float] = []
+    az = LlmAnalyzer(_retry_client(t, delays.append))
+    with pytest.raises(AnalysisError, match="after 4 attempts"):
+        az.analyze(meta(), spans())
+    assert len(t.calls) == 4
+    assert len(delays) == 3
+
+
+# ---- S3：叙事字段数值核验（§13.1 所有精确数字）----
+
+
+def test_narrative_fabricated_number_rejected_then_repaired():
+    bad = _valid_fields()
+    bad["method"] = "集成 CNN 与 LSTM，参数量 1.7B。"  # 1.7 不在任何 span
+    az, t = _analyzer(
+        [json.dumps(bad, ensure_ascii=False), json.dumps(_valid_fields(), ensure_ascii=False)]
+    )
+    brief = az.analyze(meta(), spans())
+    assert len(t.calls) == 2  # 一次修复
+    assert "1.7" not in brief["method"]
+
+
+def test_narrative_year_is_exempt_but_measure_is_not():
+    """年份（上下文数字）豁免；精确度量（98.7 之外的新数字）仍拦截。"""
+    fields = _valid_fields()
+    fields["one_sentence"] = "2024 年提出的集成剪接位点预测模型，准确率 98.7%。"
+    az, t = _analyzer([json.dumps(fields, ensure_ascii=False)])
+    az.analyze(meta(), spans())  # 2024 豁免、98.7 在 span → 通过
+    assert len(t.calls) == 1
+
+    fields2 = _valid_fields()
+    fields2["one_sentence"] = "2024 年提出的集成模型，准确率 96.3%。"  # 96.3 不在 span
+    az2, _t2 = _analyzer(
+        [json.dumps(fields2, ensure_ascii=False), json.dumps(fields2, ensure_ascii=False)]
+    )
+    with pytest.raises(AnalysisError, match="numeric check failed|failed validation"):
+        az2.analyze(meta(), spans())

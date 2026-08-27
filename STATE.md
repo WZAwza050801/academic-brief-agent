@@ -30,7 +30,22 @@
    拒绝 `git push origin HEAD:main`，exit 1；启用 `scripts/install_git_hooks.sh`）；
    runbook `docs/runbooks/branch-protection.md`。
    是否付费开 Pro / 转公开以启用服务端强制保护：留用户决策。
-3. [ ] S3 provenance 记真实分析器版本 + LLM 429/5xx 退避重试 + 数值核验扩全字段——P1
+3. [x] S3 provenance 记真实分析器版本 + LLM 429/5xx 退避重试 + 数值核验扩全字段——P1
+   完成记录（2026-08-28）：① `get_analyzer()` 返回 `AnalyzerSelection`
+   （analyze/model_version/prompt_version），daily/alert/weekly 三链路 digest 的
+   model_versions/prompt_versions 记录真实运行版本，删除恒写 `rule-analyzer.v1`
+   的错误溯源（审查 P1-5）；分析器整期只构造一次（顺手修 P3-24 循环内重建）。
+   ② `LlmClient` 429/408/5xx/传输错误指数退避重试（尊重 Retry-After，上限 30s
+   封顶 60s；其余 4xx 立即失败；默认 4 次，§17.3）。③ 数值核验扩至叙事字段
+   （one_sentence/problem/method/data_and_evaluation/why_now/limitations）：
+   新增 `check_narrative_fields`，非平凡数字须逐字出现在任一授权 span，
+   年份（1900–2099）视为上下文数字豁免；main_findings 仍逐字严格。
+   验收（verified）：单测覆盖三处（`test_llm_analyzer.py` 重试×4 + 叙事×2、
+   `test_numeric_check.py` 叙事×4、集成 `test_digest_records_real_analyzer_version`
+   断言 digests 溯源=注入的 stub 版本）；163 测试全绿。
+   顺手修：`test_daily_closes_on_publish_and_feishu_retry_later` 时间依赖 flakes
+   （now+3h 跨 UTC 午夜导致幂等键轮换假失败，21:00–24:00 UTC 窗口必触发）→
+   固定时刻。
 4. [ ] S4 verify_claims 独立 DAG 步骤 + quality_gate 迁出 phase0_smoke 并扩充
    （密钥扫描/evidence_ref 可解析/禁词）——P1
 5. [ ] S5 飞书发送改 intent→send→commit 三段式——P1

@@ -19,7 +19,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..agents.factory import get_analyzer
-from ..agents.rule_analyzer import MODEL_VERSION as ANALYZER_VERSION
 from ..agents.rule_analyzer import AnalysisError, SpanRef, WorkMeta
 from ..config import Settings, load_settings
 from ..delivery.feishu import FeishuChannel, Poster, webhook_fingerprint
@@ -176,6 +175,7 @@ def run_alert_cycle(
         report.errors.append("github adapter not provided")
         return report
 
+    selection = get_analyzer()  # 真实版本记入溯源（S3）
     with session_factory() as session:
         candidates = _candidates(session, now - timedelta(hours=48))
     report.considered = len(candidates)
@@ -322,8 +322,7 @@ def run_alert_cycle(
                     topics=list(topics),
                 )
                 try:
-                    _analyze, _v = get_analyzer()
-                    brief = _analyze(
+                    brief = selection.analyze(
                         meta, [SpanRef(str(sp.id), sp.section, sp.content) for sp in spans]
                     )
                 except AnalysisError as exc:
@@ -360,9 +359,12 @@ def run_alert_cycle(
                     template_version=s.provenance["template_version"],
                     prompt_versions={
                         **s.provenance["prompt_versions"],
-                        "analyzer": ANALYZER_VERSION,
+                        "analyzer": selection.prompt_version,
                     },
-                    model_versions={**s.provenance["model_versions"], "analysis": ANALYZER_VERSION},
+                    model_versions={
+                        **s.provenance["model_versions"],
+                        "analysis": selection.model_version,
+                    },
                     run_id=uuid.UUID(run_id) if run_id else None,
                 )
                 session.add(digest_row)

@@ -15,11 +15,12 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Protocol
 
 from ..config import REPO_ROOT
 from ..schemas.validation import validate_content
-from ..verification.numeric_check import check_findings
+from ..verification.numeric_check import check_findings, check_narrative_fields
 from .rule_analyzer import AnalysisError, SpanRef, WorkMeta
 
 MODEL_VERSION = "llm-analyzer.v1"
@@ -31,32 +32,65 @@ _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
 
 
 class ChatTransport(Protocol):
-    def post_json(self, url: str, headers: dict[str, str], payload: dict) -> tuple[int, str]: ...
+    def post_json(
+        self, url: str, headers: dict[str, str], payload: dict
+    ) -> tuple[int, str, dict[str, str]]: ...
 
 
 class HttpxChatTransport:
-    """生产传输（httpx 已在依赖中）。"""
+    """生产传输（httpx 已在依赖中）。返回 (status, body, headers)。"""
 
-    def post_json(self, url: str, headers: dict[str, str], payload: dict) -> tuple[int, str]:
+    def post_json(
+        self, url: str, headers: dict[str, str], payload: dict
+    ) -> tuple[int, str, dict[str, str]]:
         import httpx
 
         try:
             resp = httpx.post(url, headers=headers, json=payload, timeout=120)
-            return resp.status_code, resp.text
+            return resp.status_code, resp.text, dict(resp.headers)
         except httpx.HTTPError as exc:
-            return 0, f"transport-error: {exc}"
+            return 0, f"transport-error: {exc}", {}
 
 
 class LlmClient:
-    """OpenAI 兼容最小客户端：一次调用返回文本。"""
+    """OpenAI 兼容最小客户端：一次调用返回文本。
+
+    §17.3：429/5xx/网络错误指数退避重试（尊重 Retry-After）；
+    其余 4xx 立即失败（重试无意义）。
+    """
+
+    RETRYABLE_STATUSES = frozenset({0, 408, 429, *range(500, 600)})
 
     def __init__(
-        self, api_key: str, base_url: str, model: str, transport: ChatTransport | None = None
+        self,
+        api_key: str,
+        base_url: str,
+        model: str,
+        transport: ChatTransport | None = None,
+        *,
+        max_attempts: int = 4,
+        base_delay: float = 1.0,
+        max_delay: float = 30.0,
+        sleeper=time.sleep,
     ):
         self._key = api_key
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._model = model
         self._transport = transport or HttpxChatTransport()
+        self._max_attempts = max_attempts
+        self._base_delay = base_delay
+        self._max_delay = max_delay
+        self._sleep = sleeper
+
+    def _backoff(self, attempt: int, headers: dict[str, str]) -> float:
+        delay = min(self._base_delay * (2**attempt), self._max_delay)
+        retry_after = str(headers.get("retry-after") or headers.get("Retry-After") or "").strip()
+        if retry_after:
+            try:
+                delay = max(delay, min(float(retry_after), 60.0))
+            except ValueError:
+                pass  # HTTP 日期格式等：按指数退避兜底
+        return delay
 
     def complete(self, system: str, user: str, temperature: float = 0.2) -> str:
         payload = {
@@ -68,18 +102,25 @@ class LlmClient:
             "temperature": temperature,
             "max_tokens": 2000,
         }
-        status, body = self._transport.post_json(
-            self._url,
-            {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
-            payload,
-        )
-        if status != 200:
-            raise AnalysisError(f"llm http {status}: {body[:200]}")
-        try:
-            data = json.loads(body)
-            return data["choices"][0]["message"]["content"]
-        except (json.JSONDecodeError, KeyError, IndexError) as exc:
-            raise AnalysisError(f"llm response malformed: {exc}") from exc
+        last_error = "no attempts"
+        for attempt in range(self._max_attempts):
+            status, body, headers = self._transport.post_json(
+                self._url,
+                {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
+                payload,
+            )
+            if status == 200:
+                try:
+                    data = json.loads(body)
+                    return data["choices"][0]["message"]["content"]
+                except (json.JSONDecodeError, KeyError, IndexError) as exc:
+                    raise AnalysisError(f"llm response malformed: {exc}") from exc
+            last_error = f"llm http {status}: {body[:200]}"
+            if status not in self.RETRYABLE_STATUSES:
+                raise AnalysisError(last_error)  # 4xx（除 408/429）不可重试
+            if attempt < self._max_attempts - 1:
+                self._sleep(self._backoff(attempt, headers))
+        raise AnalysisError(f"{last_error} (after {self._max_attempts} attempts)")
 
 
 def _select_spans(spans: list[SpanRef]) -> list[SpanRef]:
@@ -145,7 +186,13 @@ def _build_brief(fields: dict, meta: WorkMeta) -> dict:
 
 
 def _post_validate(brief: dict, spans: list[SpanRef]) -> None:
-    """契约 + 证据锚点 + 数值一致性（发布硬门禁子集，集中在此）。"""
+    """契约 + 证据锚点 + 数值一致性（发布硬门禁子集，集中在此）。
+
+    数值核验覆盖两类（§13.1 所有精确数字）：
+    - main_findings：数字必须逐字出现在**所引** span；
+    - 叙事字段（one_sentence/problem/method/data_and_evaluation/why_now/limitations）：
+      数字必须逐字出现在**任一**授权 span（这些字段无逐字段 ref，见 numeric_check）。
+    """
     validate_content("paper-brief", brief)  # 契约
 
     span_ids = {s.span_id for s in spans}
@@ -158,6 +205,20 @@ def _post_validate(brief: dict, spans: list[SpanRef]) -> None:
                 f"evidence_ref {ref!r} not in authorized spans ({len(span_ids)} given) — fabrication rejected"
             )
     violations = check_findings(findings, contents)
+    if not violations:
+        limitations_text = " ".join(
+            str(x.get("statement") if isinstance(x, dict) else x)
+            for x in (brief.get("limitations") or [])
+        )
+        narrative = {
+            "one_sentence": str(brief.get("one_sentence") or ""),
+            "problem": str(brief.get("problem") or ""),
+            "method": str(brief.get("method") or ""),
+            "data_and_evaluation": str(brief.get("data_and_evaluation") or ""),
+            "why_now": str(brief.get("why_now") or ""),
+            "limitations": limitations_text,
+        }
+        violations = check_narrative_fields(narrative, contents)
     if violations:
         v = violations[0]
         raise AnalysisError(
