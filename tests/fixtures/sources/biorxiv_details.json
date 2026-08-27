@@ -1,0 +1,101 @@
+{
+ "messages": [
+  {
+   "status": "ok",
+   "category": "all",
+   "interval": "2026-08-20:2026-08-27",
+   "funder": "all",
+   "cursor": "5",
+   "count": 5,
+   "count_new_papers": "1382",
+   "total": "1856"
+  }
+ ],
+ "collection": [
+  {
+   "title": "Evidence from three taxonomically distinct species for a non-AhR mechanism of developmental neurotoxicity of an environmentally derived mixture of polycyclic aromatic hydrocarbons",
+   "authors": "Phelps, S. E.; Chernick, M.; Huayta, J.; Webster, A.; Joyce, A. S.; Ettinger, K. M.; Beggs, C.; Zibo, S.; Ferguson, L.; Di Giulio, R. T.; Meyer, J. N.; Jayasundara, N.",
+   "author_corresponding": "Nishad Jayasundara",
+   "author_corresponding_institution": "Duke University",
+   "doi": "10.64898/2026.08.12.743995",
+   "date": "2026-08-21",
+   "version": "1",
+   "type": "new results",
+   "license": "cc_by",
+   "category": "pharmacology and toxicology",
+   "jatsxml": "https://www.biorxiv.org/content/early/2026/08/21/2026.08.12.743995.source.xml",
+   "abstract": "Typical environmental exposures to the toxic class of chemicals known as polycyclic aromatic hydrocarbons (PAHs) involve complex mixtures; however, relatively few mechanistic toxicity studies have evaluated them as environmental mixtures, instead focusing on individual compounds or simple mixtures. In this study, we first derived Republic Sediment Extract (REPSE), a complex PAH mixture extracted from sediment at the Republic Creosoting site of the Elizabeth River in Norfolk, Virginia. After characterizing the PAH contents of REPSE, we evaluated its mechanisms of developmental neurotoxicity in three evolutionarily distinct taxa, leveraging the unique strengths of Atlantic killifish, zebrafish, and Caenorhabditis elegans as model species, with a focus on the Aryl hydrocarbon Receptor (AhR) pathway. Embryonic REPSE exposure caused induction of CYP1A in both fish species at sub-teratogenic concentrations, consistent with activation of the canonical AhR pathway. These sub-teratogenic exposures nevertheless induced neurotoxicity across both fish species, altering neurobehavioral phenotypes in fish, and induced dopaminergic neuronal damage in worms, again at non-teratogenic concentrations. To determine whether these effects were linked to canonical AhR response pathways, we examined killifish offspring from the pollution-adapted Republic Creosoting population, which exhibited characteristic recalcitrance to CYP1A induction, but remained susceptible to the neurobehavioral effects of REPSE. The induction of neuronal damage in worms provides orthogonal evidence for a non-AhR mechanism, because C. elegans AhR is not transcriptionally activated by PAHs as in vertebrates. Further probing of potential mechanisms underlying REPSE-induced neurotoxicity in worms revealed altered neuronal redox status (roGFP) and energy availability (ATP:ADP ratio). Collectively, our multispecies approach reveals conserved mechanisms of PAH mixture neurotoxicity, including effects that extend beyond canonical AhR signaling.",
+   "funder": "NA",
+   "published": "NA",
+   "server": "bioRxiv"
+  },
+  {
+   "title": "Effects of Arachis hypogaea extract on TRPV4 activation and epidermal barrier function",
+   "authors": "Akiyama, M.; Takagi, S.; Yoshikoshi, A.; Iwase, M.; Honda, C.; Sato, T.; Tominaga, M.; Hayashi, H.; MIura, S.; Kumazawa, S.; Uchida, K.",
+   "author_corresponding": "Kunitoshi Uchida",
+   "author_corresponding_institution": "University of Shizuoka",
+   "doi": "10.64898/2026.08.17.745342",
+   "date": "2026-08-21",
+   "version": "1",
+   "type": "new results",
+   "license": "cc_by_nc_nd",
+   "category": "pharmacology and toxicology",
+   "jatsxml": "https://www.biorxiv.org/content/early/2026/08/21/2026.08.17.745342.source.xml",
+   "abstract": "Transient receptor potential vanilloid 4 (TRPV4) is a Ca2+-permeable non-selective cation channel and its activating stimuli include anandamide, bisandrographolide, citric acid, arachidonic acid metabolic products by epoxygenases, hypo-osmotic cell swelling, and warm temperature. TRPV4 is involved in Ca2+-dependent signal transduction in several tissues. Since the activation of TRPV4 facilitates adherens junction formation in the skin epithelium, compounds that activate TRPV4 are expected to maintain or improve the barrier function of epidermal cells. In this study, we found that the extract of Arachis hypogaea (A. hypogaea) activate human TRPV4 (hTRPV4). In the Ca2+-imaging experiment, the application of A. hypogaea extract exhibited an increase in intracellular Ca2+ concentration ([Ca2+]i) in HEK293T cells expressing hTRPV4. The [Ca2+]i increases by application of A. hypogaea extract were not observed in HEK293T cells expressing hTRPV1, mouse TRPV2, hTRPV3, hTRPM8, or hTRPA1. We then examined the physicochemical properties of the components responsible for TRPV4 activation. Ethanol extracts of A. hypogaea caused an increase in [Ca2+]i in hTRPV4-expressing HEK293JN cells, whereas water, chloroform, and hexane extracts showed no activity. Moreover, the application of A. hypogaea extract enhanced transepithelial electrical resistance in the keratinocyte monolayer. These results suggest that A. hypogaea extract may contribute to the maintenance and improvement of the epidermal barrier function.",
+   "funder": "NA",
+   "published": "NA",
+   "server": "bioRxiv"
+  },
+  {
+   "title": "AB-Free Kava Reduces Anxiety-Like Behavior Without Preventing Nicotine-Induced Exploration Suppression in Mice",
+   "authors": "Huisman, G.; Caglayan, L. S.; Febo, M.; Bian, T.; Wang, Y.; Xing, C.; Bruijnzeel, A. W.",
+   "author_corresponding": "Adriaan Bruijnzeel",
+   "author_corresponding_institution": "University of Florida",
+   "doi": "10.64898/2026.08.11.744299",
+   "date": "2026-08-21",
+   "version": "1",
+   "type": "new results",
+   "license": "cc_by",
+   "category": "pharmacology and toxicology",
+   "jatsxml": "https://www.biorxiv.org/content/early/2026/08/21/2026.08.11.744299.source.xml",
+   "abstract": "Tobacco use is the leading preventable cause of death worldwide. Anxiety increases the risk for smoking, and smoking in turn increases the risk for anxiety disorders. There is therefore a need to identify interventions that reduce anxiety, in general and in the context of smoking, without producing sedation. Kava (Piper methysticum), a natural product with a long history of indigenous use, has been shown to have anxiolytic and calming effects and reduce nicotine withdrawal. The current study examined whether kava without the hepatotoxic flavokavains A and B (AB-free) could reduce anxiety-like behavior in mice repeatedly treated with nicotine. Male and female C57BL/6NCrl mice received either a control diet or an AB-free kava-supplemented diet and underwent two blocks of nicotine treatments. Mice underwent a first block of five every-other-day injections of nicotine (0.5 mg/kg) or saline, with open field testing after each injection, followed one week later by a nicotine challenge. A second block of injections was given using the same injection schedule, followed by a second challenge one week later, and two weeks afterward mice received a final challenge in a novel open field. During the first treatment block, AB-free kava significantly increased center time overall, an effect most pronounced in saline-treated animals, and increased locomotor activity, while nicotine decreased both measures. During the second challenge, nicotine reduced center time but not locomotor activity, and AB-free kava increased center time in saline-treated animals only. During the final challenge, nicotine reduced both measures, whereas AB-free kava increased center time regardless of nicotine treatment, and kava-treated animals also showed a near-significant increase in center entries. These results suggest that AB-free kava reduces anxiety-like behavior without inducing sedation but does not prevent nicotine-induced suppression of exploratory behavior.",
+   "funder": "NA",
+   "published": "NA",
+   "server": "bioRxiv"
+  },
+  {
+   "title": "Low-Dose Microcystin-LR Elicits Sex-Dimorphic Transcriptomic Responses in Senescent Nothobranchius furzeri: Implications for Cyanotoxin Vulnerability in Aging Vertebrates",
+   "authors": "Afzal, Z.; Hatcher, C.; Kumar, D.",
+   "author_corresponding": "Zainab Afzal",
+   "author_corresponding_institution": "North Carolina Central University",
+   "doi": "10.64898/2026.08.17.745368",
+   "date": "2026-08-21",
+   "version": "1",
+   "type": "new results",
+   "license": "cc_by_nc_nd",
+   "category": "pharmacology and toxicology",
+   "jatsxml": "https://www.biorxiv.org/content/early/2026/08/21/2026.08.17.745368.source.xml",
+   "abstract": "Microcystin-LR (MC-LR), a cyanobacterial toxin produced during harmful algal blooms, is an increasing environmental and public health concern as the frequency and intensity of harmful algal blooms continue to rise globally. While the effects of MC-LR have been extensively studied in young organisms, much less is known about how aging influences susceptibility to cyanotoxin exposure. Here, we used the naturally short-lived turquoise killifish, Nothobranchius furzeri, to investigate transcriptional responses to low-level MC-LR exposure in a senescent vertebrate. Approximately 8-month-old GRZ killifish were exposed to a low dose of 0.5 g/L MC-LR, followed by whole-body RNA sequencing and sex-stratified differential expression analysis. Despite identical experimental conditions and exposure, males and females exhibited strikingly distinct transcriptional responses, with 313 differentially expressed genes (DEGs) in males and 263 in females and only 27 DEGs shared between the sexes. Among the shared responses, pck1, a key regulator of gluconeogenesis, was strongly downregulated in both sexes, accompanied by altered expression of genes associated with mitochondrial function, metabolic regulation, extracellular matrix remodeling, and genome maintenance. Males exhibited prominent remodeling of skeletal muscle and contractile programs, supported by enrichment of sarcomeric, myofilament, and contractile-fiber-associated genes. In contrast, females showed pronounced alterations in reproductive and metabolic programs, including vitellogenin- and zona pellucida-associated transcripts. Cell/tissue associated marker-module analysis further revealed distinct sex-dependent shifts in structural, neural, immune, metabolic, and reproductive transcriptional signatures. Together, these findings demonstrate that MC-LR elicits a broad but strongly sex-dependent transcriptional response in senescent N. furzeri, involving responses in multiple physiological systems. Our study identifies biological sex as an important determinant of cyanotoxin responses in an aging context and establishes naturally aged N. furzeri as a tractable vertebrate model for investigating interactions between environmental exposure and biological aging.",
+   "funder": "NA",
+   "published": "NA",
+   "server": "bioRxiv"
+  },
+  {
+   "title": "Discovery and optimization of the next generation of cell active Protein Kinase Novel 3 (PKN3) inhibitors",
+   "authors": "Georgiou, E.; Laitinen, T.; Poso, A.; Heino, R.; Asquith, C. R. M.",
+   "author_corresponding": "Christopher Robert Michael Asquith",
+   "author_corresponding_institution": "School of Pharmacy, Faculty of Health Sciences, University of Eastern Finland, FI-70211, Kuopio, Finland.",
+   "doi": "10.64898/2026.08.20.745975",
+   "date": "2026-08-20",
+   "version": "1",
+   "type": "new results",
+   "license": "cc_by_nc",
+   "category": "pharmacology and toxicology",
+   "jatsxml": "https://www.biorxiv.org/content/early/2026/08/20/2026.08.20.745975.source.xml",
+   "abstract": "Protein Kinase Novel 3 (PKN3) understudied kinase with a diverse array of biological functions that are yet to be fully defined. Here, we report the design and development of a novel advanced functional chemical tool inhibitor for PKN3. A pyridyl imidazole series has been synthesized and evaluated against PKN3 in vitro and in cells. These efforts led to the discovery of 6e (URS03-06), a submicromolar cell active functional inhibitor with a narrow kinome spectrum, to enable the elucidation and interrogation of PKN3 cellular biology.",
+   "funder": "NA",
+   "published": "NA",
+   "server": "bioRxiv"
+  }
+ ]
+}

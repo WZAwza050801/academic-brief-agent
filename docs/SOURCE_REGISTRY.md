@@ -4,12 +4,12 @@
 
 | 来源 | 层级 | 用途 | 状态 |
 |---|---|---|---|
-| PubMed / NCBI E-utilities | A 论文主索引 | 主召回 | 未接入（Phase 1 / Epic B1） |
-| Europe PMC | A 论文主索引 | 主召回 + 开放全文 XML 优先源 | 未接入（Epic B2） |
-| bioRxiv / medRxiv | A 论文主索引 | 预印本 | 未接入（Epic B3） |
-| arXiv | A 论文主索引 | 预印本 | 未接入（Epic B3） |
-| OpenAlex | A 论文主索引 | 元数据补全 / ID 映射 | 未接入（Epic B4） |
-| Crossref | A 论文主索引 | DOI 元数据 | 未接入（Epic B4） |
+| PubMed / NCBI E-utilities | A 论文主索引 | 主召回 | ✅ 适配器 + 夹具测试 + live 冒烟（pubmed-efetch-xml.v1） |
+| Europe PMC | A 论文主索引 | 主召回 + 开放全文 XML 优先源 | ✅ 同上（europepmc-search-json.v1） |
+| bioRxiv / medRxiv | A 论文主索引 | 预印本 + published_doi 版本关联 | ✅ 同上（biorxiv-details-json.v1） |
+| arXiv | A 论文主索引 | 预印本 | ✅ 同上（arxiv-atom.v1） |
+| OpenAlex | A 论文主索引 | 元数据补全 / ID 映射 | ✅ enricher（openalex-work-json.v1） |
+| Crossref | A 论文主索引 | DOI 元数据 | ✅ enricher（crossref-work-json.v1） |
 | OpenReview | A/B | 会议评审与讨论信号 | 未接入（Epic F3） |
 | 顶刊 RSS / 目录页 / 会议页 | B 直连 | 补漏、Early Access | 未接入 |
 | GitHub | 社区信号 | star/fork 速度、issue、作者关联可信度 | 未接入（Epic F2） |
@@ -29,3 +29,6 @@
 ## 健康度
 
 来源失效 → runbook 处置（`docs/runbooks/`）；结构化 API 优先于页面抓取（§23）。
+运行期状态存 `source_state` 表（cursor / last_success_at / consecutive_failures / last_error，
+migration 0002）；发现工作流对单来源故障隔离（§21 验收三）。
+夹具：`tests/fixtures/sources/`（2026-08-27 抓取，更新即接受 API 变更）。

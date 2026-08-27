@@ -306,6 +306,19 @@ class DigestItem(Base):
     __table_args__ = (UniqueConstraint("digest_id", "work_id", name="ux_digest_items_pair"),)
 
 
+class SourceState(Base):
+    """来源增量游标与健康（migration 0002；设计文档 §5.2/§14.4）。"""
+
+    __tablename__ = "source_state"
+
+    source_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    cursor: Mapped[str | None] = mapped_column(Text)
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    consecutive_failures: Mapped[int] = mapped_column(Integer, server_default="0")
+    last_error: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class DeliveryAttempt(Base):
     """幂等发送（§6.8）：idempotency_key = digest_id+channel+destination+template_version。"""
 

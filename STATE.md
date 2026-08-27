@@ -20,24 +20,35 @@
    - schema 不合法显式失败（`tests/unit/test_validation.py`、`test_quality_gate.py`）✅
    - 单元测试不触网（CI unit job 仅夹具）✅
 
-## Phase 0 完成，进入 Phase 1（论文发现与规范化）
+## Phase 1 核心完成（2026-08-27）
 
-Phase 1 队列（§21）：
+1. [x] B1 PubMed 增量适配器（mdat 时间窗 + esearch/efetch XML + 夹具单测 + live 冒烟）
+2. [x] B2 Europe PMC 适配器（FIRST_PDATE 窗口 + core 记录解析）
+3. [x] B3 bioRxiv（details + published_doi）与 arXiv（Atom + submittedDate 游标）适配器
+4. [x] B4 Crossref/OpenAlex enricher（按 DOI 补缺，绝不建重复 work）
+5. [x] B5 统一 ID 解析：ingest 入口统一 doi/canonical_doi 键 + 归一化
+6. [x] B6 确定性去重（DOI > 外部 ID > 标题+一作+年份；类型冲突/双 DOI 不同不合并——
+   Splam 真实案例驱动，§7.2 版本对保留两侧）+ B7 预印本—正式论文 work_versions 规则关联
+7. [x] 发现工作流：source_state 游标（migration 0002）+ 单来源故障隔离
+8. [x] 验收：夹具重跑同一规范结果、不增重复（integration 测试）；来源故障隔离（同）；
+   传输层限流/退避/Retry-After（单测）；真实 API live 冒烟六源全通
+9. [ ] 去重指标 §7.3（F1 ≥ 0.98 等）需人工标注集 → 归 Epic C5 黄金集一起做
 
-1. [ ] B1 PubMed 增量适配器（时间窗、限流、幂等写入、固定响应夹具单测）
-2. [ ] B2 Europe PMC 适配器
-3. [ ] B3 bioRxiv/arXiv 适配器
-4. [ ] B4 Crossref/OpenAlex enrich
-5. [ ] B5 统一 ID 解析整合进 `normalization/identity.py`（已有纯函数内核）
-6. [ ] B6 确定性去重 + B7 预印本—正式论文关联（work_versions）
-7. [ ] 验收：固定 24h 窗口可重复同一规范结果；重跑不加重复记录；来源故障隔离
+冒烟命令：`uv run python scripts/discover_once.py [--live]`
+
+## Phase 2 候选队列（§21：专题检索与排序）
+
+1. [ ] C1–C4 首批两个专题包（RNA splicing + 医学影像）词表补齐到验收标准（30+/10+）
+2. [ ] 关键词/BM25 初筛（pg 全文或 pgvector hybrid）
+3. [ ] 相关性 Agent（Epic E2 前置：模型供应商接口 E1）
+4. [ ] C5 黄金评测集（含去重标注集，反哺 §7.3 指标）
 
 ## Epic 总览（§22）
 
 | Epic | 内容 | 状态 |
 |---|---|---|
 | A 基础设施 | 项目/Compose/migration/CI/配置日志 | ✅ 完成（本地全绿） |
-| B 论文数据 | PubMed/EuropePMC/bioRxiv/arXiv 适配器、ID 归一、去重 | ⬜ |
+| B 论文数据 | PubMed/EuropePMC/bioRxiv/arXiv 适配器、ID 归一、去重 | ✅ 核心完成（指标待黄金集） |
 | C 领域知识 | 五专题 taxonomy、词表、期刊表、黄金集 | 🔄 v0 种子包已建，词表远未达标 |
 | D 全文与证据 | OA 解析、GROBID/Docling、evidence span、降级 | ⬜ |
 | E Agent | 供应商接口、A–E 五个 Agent、Harness 受限插件 | ⬜ |
@@ -56,3 +67,6 @@ Phase 1 队列（§21）：
 - 2026-08-27 Phase 0 完成：uv 依赖锁定；Docker 栈；migration 0001 十表；
   structlog+run_id；Phase 0 冒烟流水线（幂等去重验证 3 次运行）；31 测试全绿
   （ruff/format/mypy 同过）；CI 工作流就绪（本地等价验证，远端首跑待 push）
+- 2026-08-27 Phase 1 核心完成：六源适配器/enricher（真实 API 夹具 + live 冒烟全通）；
+  migration 0002 source_state + 0003 标题索引放宽（Splam 预印本/正式版案例驱动）；
+  §7.1/7.2 去重与版本关联规则落地；故障隔离发现工作流；48 测试全绿

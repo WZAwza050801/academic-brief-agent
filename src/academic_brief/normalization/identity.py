@@ -78,32 +78,3 @@ def dedup_priority(record: dict) -> dict:
         "first_author_lower": first_author,
         "year": year,
     }
-
-
-def match_sql(norm: dict) -> list[tuple[str, str]]:
-    """按 §7.1 优先级生成查重 SQL 片段（(rule, where_sql) 有序列表）。
-
-    返回的 SQL 使用 :params 命名参数，由调用方绑定。
-    """
-    clauses: list[tuple[str, str]] = []
-    if norm["canonical_doi"]:
-        clauses.append(("doi", "canonical_doi = :doi"))
-    external = []
-    if norm["pmid"]:
-        external.append("pmid = :pmid")
-    if norm["pmcid"]:
-        external.append("pmcid = :pmcid")
-    if norm["arxiv_id"]:
-        external.append("arxiv_id = :arxiv_id")
-    if external:
-        clauses.append(("external_id", " OR ".join(external)))
-    if norm["title_key"] and (norm["first_author_lower"] or norm["year"]):
-        parts = ["lower(regexp_replace(title, '\\s+', ' ', 'g')) = :title_key"]
-        if norm["first_author_lower"]:
-            parts.append("authors->0->>'display_name' ILIKE :first_author")
-        if norm["year"]:
-            parts.append(
-                "(dates->>'published_online_at' LIKE :year_like OR dates->>'preprint_date' LIKE :year_like)"
-            )
-        clauses.append(("title_first_author_year", " AND ".join(parts)))
-    return clauses

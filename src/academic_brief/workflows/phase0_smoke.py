@@ -9,7 +9,6 @@ cancelled，绝不带病渲染。
 
 from __future__ import annotations
 
-import hashlib
 import json
 import uuid
 from dataclasses import dataclass
@@ -17,12 +16,11 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import structlog
-from sqlalchemy import func, select
 
 from ..config import Settings, load_settings
 from ..db import make_engine, make_session_factory, session_scope
-from ..models import DeliveryAttempt, Digest, DigestItem, SourceRecord, Work, make_idempotency_key
-from ..normalization.identity import dedup_priority
+from ..models import DeliveryAttempt, Digest, DigestItem, Work, make_idempotency_key
+from ..normalization.ingest import ingest_raw
 from ..rendering.html import HtmlRenderer
 from ..schemas.validation import validate_content
 
@@ -43,91 +41,6 @@ class PipelineResult:
 
 
 # ---------- 1. 发现与幂等入库 ----------
-
-
-def _match_existing(session, norm: dict) -> Work | None:
-    """按 §7.1 优先级查重：DOI → 外部 ID → 标题+一作+年份。"""
-    if norm["canonical_doi"]:
-        w = session.execute(
-            select(Work).where(Work.canonical_doi == norm["canonical_doi"])
-        ).scalar_one_or_none()
-        if w:
-            return w
-    for col, val in (
-        (Work.pmid, norm["pmid"]),
-        (Work.pmcid, norm["pmcid"]),
-        (Work.arxiv_id, norm["arxiv_id"]),
-    ):
-        if val:
-            w = session.execute(select(Work).where(col == val)).scalar_one_or_none()
-            if w:
-                return w
-    if norm["title_key"]:
-        key = norm["title_key"]
-        candidates = (
-            session.execute(select(Work).where(func.lower(Work.title) == key)).scalars().all()
-        )
-        for c in candidates:
-            first = (c.authors or [{}])[0].get("display_name", "").lower()
-            if first and first == norm["first_author_lower"]:
-                return c
-    return None
-
-
-def ingest_source_record(session, source_id: str, external_id: str, raw_payload: dict) -> Work:
-    """幂等入库：重跑不产生新 work/source_record（§21 验收：重跑不增加重复记录）。"""
-    existing_sr = session.execute(
-        select(SourceRecord).where(
-            SourceRecord.source_id == source_id, SourceRecord.external_id == external_id
-        )
-    ).scalar_one_or_none()
-
-    norm = dedup_priority(raw_payload)
-    if not norm["title"]:
-        raise ValueError(f"source record {source_id}/{external_id} has no title")
-
-    work = _match_existing(session, norm)
-    created = False
-    if work is None:
-        work = Work(
-            canonical_doi=norm["canonical_doi"],
-            pmid=norm["pmid"],
-            pmcid=norm["pmcid"],
-            arxiv_id=norm["arxiv_id"],
-            title=norm["title"],
-            abstract=raw_payload.get("abstract"),
-            authors=raw_payload.get("authors") or [],
-            venue=raw_payload.get("venue") or {},
-            work_type=raw_payload.get("work_type", "article"),
-            peer_review_status=raw_payload.get("peer_review_status", "unknown"),
-            dates=raw_payload.get("dates") or {},
-            language=raw_payload.get("language"),
-        )
-        session.add(work)
-        session.flush()
-        created = True
-
-    if existing_sr is None:
-        response_hash = hashlib.sha256(
-            json.dumps(raw_payload, sort_keys=True, ensure_ascii=False).encode()
-        ).hexdigest()
-        session.add(
-            SourceRecord(
-                source_id=source_id,
-                external_id=external_id,
-                work_id=work.id,
-                raw_payload=raw_payload,
-                response_hash=response_hash,
-                parser_version="phase0.v0",
-            )
-        )
-    elif existing_sr.work_id is None:
-        existing_sr.work_id = work.id
-
-    log.info(
-        "ingest", source=source_id, external=external_id, work_id=str(work.id), created=created
-    )
-    return work
 
 
 # ---------- 2. 模拟分析（Epic E3 换成真实 Agent 前的占位） ----------
@@ -240,11 +153,15 @@ def run_phase0(
         with session_scope(factory) as session:
             works: list[Work] = []
             for rec in fixture["source_batch"]:
-                works.append(
-                    ingest_source_record(
-                        session, rec["source_id"], rec["external_id"], rec["raw_payload"]
-                    )
+                w, _created, _stats = ingest_raw(
+                    session,
+                    rec["source_id"],
+                    rec["external_id"],
+                    rec["raw_payload"],
+                    parser_version="phase0.v0",
+                    run_id=run_id,
                 )
+                works.append(w)
             works_count = len({str(w.id) for w in works})
             if works_count != expected["works_count"]:
                 raise RuntimeError(

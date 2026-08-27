@@ -1,0 +1,102 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/PnFCqUGbN5vgJFeQdCqNXRWn+Rk</id>
+  <title>arXiv Query: search_query=all:"splice" AND all:"deep learning"&amp;id_list=&amp;start=0&amp;max_results=5</title>
+  <updated>2026-08-27T07:34:14Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:%22splice%22+AND+all:%22deep+learning%22&amp;start=0&amp;max_results=5&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>5</opensearch:itemsPerPage>
+  <opensearch:totalResults>45</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2004.08443v1</id>
+    <title>Adversarial Attack on Deep Learning-Based Splice Localization</title>
+    <updated>2020-04-17T20:31:38Z</updated>
+    <link href="https://arxiv.org/abs/2004.08443v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2004.08443v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Regarding image forensics, researchers have proposed various approaches to detect and/or localize manipulations, such as splices. Recent best performing image-forensics algorithms greatly benefit from the application of deep learning, but such tools can be vulnerable to adversarial attacks. Due to the fact that most of the proposed adversarial example generation techniques can be used only on end-to-end classifiers, the adversarial robustness of image-forensics methods that utilize deep learning only for feature extraction has not been studied yet. Using a novel algorithm capable of directly adjusting the underlying representations of patches we demonstrate on three non end-to-end deep learning-based splice localization tools that hiding manipulations of images is feasible via adversarial attacks. While the tested image-forensics methods, EXIF-SC, SpliceRadar, and Noiseprint, rely on feature extractors that were trained on different surrogate tasks, we find that the formed adversarial perturbations can be transferable among them regarding the deterioration of their localization performance.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-04-17T20:31:38Z</published>
+    <arxiv:comment>This is a pre-print of the original paper accepted at the CVPR Workshop on Media Forensics 2020</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Andras Rozsa</name>
+    </author>
+    <author>
+      <name>Zheng Zhong</name>
+    </author>
+    <author>
+      <name>Terrance E. Boult</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2507.08542v1</id>
+    <title>CircFormerMoE: An End-to-End Deep Learning Framework for Circular RNA Splice Site Detection and Pairing in Plant Genomes</title>
+    <updated>2025-07-11T12:43:17Z</updated>
+    <link href="https://arxiv.org/abs/2507.08542v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2507.08542v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Circular RNAs (circRNAs) are important components of the non-coding RNA regulatory network. Previous circRNA identification primarily relies on high-throughput RNA sequencing (RNA-seq) data combined with alignment-based algorithms that detect back-splicing signals. However, these methods face several limitations: they can't predict circRNAs directly from genomic DNA sequences and relies heavily on RNA experimental data; they involve high computational costs due to complex alignment and filtering steps; and they are inefficient for large-scale or genome-wide circRNA prediction. The challenge is even greater in plants, where plant circRNA splice sites often lack the canonical GT-AG motif seen in human mRNA splicing, and no efficient deep learning model with strong generalization capability currently exists. Furthermore, the number of currently identified plant circRNAs is likely far lower than their true abundance. In this paper, we propose a deep learning framework named CircFormerMoE based on transformers and mixture-of experts for predicting circRNAs directly from plant genomic DNA. Our framework consists of two subtasks known as splicing site detection (SSD) and splicing site pairing (SSP). The model's effectiveness has been validated on gene data of 10 plant species. Trained on known circRNA instances, it is also capable of discovering previously unannotated circRNAs. In addition, we performed interpretability analyses on the trained model to investigate the sequence patterns contributing to its predictions. Our framework provides a fast and accurate computational method and tool for large-scale circRNA discovery in plants, laying a foundation for future research in plant functional genomics and non-coding RNA annotation.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-07-11T12:43:17Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Tianyou Jiang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2506.12986v2</id>
+    <title>Improving spliced alignment by modeling splice sites with deep learning</title>
+    <updated>2025-09-20T00:46:35Z</updated>
+    <link href="https://arxiv.org/abs/2506.12986v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.12986v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Motivation: Spliced alignment refers to the alignment of messenger RNA (mRNA) or protein sequences to eukaryotic genomes. It plays a critical role in gene annotation and the study of gene functions. Accurate spliced alignment demands sophisticated modeling of splice sites, but current aligners use simple models, which may affect their accuracy given dissimilar sequences.
+  Results: We implemented minisplice to learn splice signals with a one-dimensional convolutional neural network (1D-CNN) and trained a model with 7,026 parameters for vertebrate and insect genomes. It captures conserved splice signals across phyla and reveals GC-rich introns specific to mammals and birds. We used this model to estimate the empirical splicing probability for every GT and AG in genomes, and modified minimap2 and miniprot to leverage pre-computed splicing probability during alignment. Evaluation on human long-read RNA-seq data and cross-species protein datasets showed our method greatly improves the junction accuracy especially for noisy long RNA-seq reads and proteins of distant homology.
+  Availability and implementation: https://github.com/lh3/minisplice</summary>
+    <category term="q-bio.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-15T22:57:33Z</published>
+    <arxiv:primary_category term="q-bio.GN"/>
+    <author>
+      <name>Siying Yang</name>
+    </author>
+    <author>
+      <name>Neng Huang</name>
+    </author>
+    <author>
+      <name>Heng Li</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2212.07638v2</id>
+    <title>Sequential Labelling and DNABERT For Splice Site Prediction in Homo Sapiens DNA</title>
+    <updated>2023-03-16T11:41:59Z</updated>
+    <link href="https://arxiv.org/abs/2212.07638v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2212.07638v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Genome sequencing technology has improved significantly in few last years and resulted in abundance genetic data. Artificial intelligence has been employed to analyze genetic data in response to its sheer size and variability. Gene prediction on single DNA has been conducted using various deep learning architectures to discover splice sites and therefore discover intron and exon region. Recent predictions are carried out with models trained on sequence with fixed splice site location which eliminates possibility of multiple splice sites existence in single sequence. This paper proposes sequential labelling to predict splice sites regardless their position in sequence. Sequential labelling is carried out on DNA to determine intron and exon region and thus discover splice sites. Sequential labelling models used are based on pretrained DNABERT-3 which has been trained on human genome. Both fine-tuning and feature-based approach are tested. Proposed model is benchmarked against latest sequential labelling model designed for mutation type and location prediction. While achieving high F1 scores on validation data, both baseline and proposed model perform poorly on test data. Error and test results analysis reveal that model experience overfitting and therefore, model is deemed not suitable for splice site prediction.</summary>
+    <category term="q-bio.GN" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-12-15T07:18:36Z</published>
+    <arxiv:comment>revision 1, 5 figures, 3 tables</arxiv:comment>
+    <arxiv:primary_category term="q-bio.GN"/>
+    <author>
+      <name>Muhammad Anwari Leksono</name>
+    </author>
+    <author>
+      <name>Ayu Purwarianti</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.06998v1</id>
+    <title>Towards Effective Image Forensics via A Novel Computationally Efficient Framework and A New Image Splice Dataset</title>
+    <updated>2024-01-13T06:58:29Z</updated>
+    <link href="https://arxiv.org/abs/2401.06998v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.06998v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Splice detection models are the need of the hour since splice manipulations can be used to mislead, spread rumors and create disharmony in society. However, there is a severe lack of image splicing datasets, which restricts the capabilities of deep learning models to extract discriminative features without overfitting. This manuscript presents two-fold contributions toward splice detection. Firstly, a novel splice detection dataset is proposed having two variants. The two variants include spliced samples generated from code and through manual editing. Spliced images in both variants have corresponding binary masks to aid localization approaches. Secondly, a novel Spatio-Compression Lightweight Splice Detection Framework is proposed for accurate splice detection with minimum computational cost. The proposed dual-branch framework extracts discriminative spatial features from a lightweight spatial branch. It uses original resolution compression data to extract double compression artifacts from the second branch, thereby making it 'information preserving.' Several CNNs are tested in combination with the proposed framework on a composite dataset of images from the proposed dataset and the CASIA v2.0 dataset. The best model accuracy of 0.9382 is achieved and compared with similar state-of-the-art methods, demonstrating the superiority of the proposed framework.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-13T06:58:29Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Ankit Yadav</name>
+    </author>
+    <author>
+      <name>Dinesh Kumar Vishwakarma</name>
+    </author>
+  </entry>
+</feed>

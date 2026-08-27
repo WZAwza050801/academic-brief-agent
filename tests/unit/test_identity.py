@@ -66,24 +66,3 @@ def test_dedup_priority_extracts_first_author_and_year():
     assert norm["title"] == "Some Title"
     assert norm["first_author_lower"] == "alice chen"
     assert norm["year"] == "2026"
-
-
-def test_match_sql_priority_order():
-    norm = dedup_priority(
-        {
-            "title": "T",
-            "canonical_doi": "10.1038/x",
-            "pmid": "1",
-            "authors": [{"display_name": "A"}],
-            "dates": {},
-        }
-    )
-    rules = [rule for rule, _ in match_sql_safe(norm)]
-    assert rules[0] == "doi"
-    assert "external_id" in rules
-
-
-def match_sql_safe(norm):
-    from academic_brief.normalization.identity import match_sql
-
-    return match_sql(norm)
