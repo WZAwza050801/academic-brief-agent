@@ -1,0 +1,29 @@
+{"ts": "2026-08-27T00:00:00Z", "event": "discovered", "provider": "desktop_config_doc_loaded", "detail": "searchapi\u914d\u7f6e\u6587\u6863.txt parsed; 8 keys extracted", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "secret_stored+verified", "provider": "tavily", "detail": "smoke test passed", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "secret_stored+verified", "provider": "firecrawl", "detail": "smoke test passed", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "secret_stored+verified", "provider": "exa", "detail": "smoke test passed", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "secret_stored+verified", "provider": "linkup", "detail": "smoke test passed", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "secret_stored+verified", "provider": "serpapi", "detail": "smoke test passed", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "blocked", "provider": "youcom", "detail": "403/connect fail \u2014 activation or region required", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "crossref", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "datacite", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "arxiv", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "europepmc", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "biorxiv", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "opencitations", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "clinicaltrials", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "dblp", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "zenodo", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "no_auth_ready/verified", "provider": "ror", "detail": "HTTP 200", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "blocked", "provider": "openreview", "detail": "ChallengeRequiredError", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "verify_pending", "provider": "zbmath", "detail": "400 contract drift", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "unpaywall", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "openalex-account", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "semantic_scholar", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "ncbi", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "huggingface", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "orcid_public", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "ieee", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "springer_nature", "detail": "needs human action", "actor": "ash"}
+{"ts": "2026-08-27T01:00:00Z", "event": "verified", "provider": "unpaywall", "detail": "email confirmed by boss; HTTP 200 is_oa=true", "actor": "ash"}
+{"ts": "2026-08-27T01:00:00Z", "event": "still_blocked", "provider": "youcom", "detail": "403 persists with VPN -> key/account-side issue, not region; browser review required", "actor": "ash"}

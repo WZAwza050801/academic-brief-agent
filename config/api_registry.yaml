@@ -1,0 +1,303 @@
+# api_registry.yaml — 学术/搜索 API 接入注册表
+# 依据：桌面《searchapi配置文档》统一流程 Step 8；执行者 Ash 2026-08-27。
+# 状态机：DISCOVERED/DOCS_VERIFIED/NO_AUTH_READY/AWAITING_USER/CREDENTIAL_ISSUED/
+#         SECRET_STORED/VERIFIED/BLOCKED/SKIPPED/EXPIRED（含复合标注以便审计）
+# 秘密一律走密码书引用（secret_ref），本文件不得含明文凭证。
+# 来源状态机与 SOURCE_REGISTRY.md 的分层关系见 docs/api-onboarding/README.md。
+generated_at: "2026-08-27"
+project: "Biomedical AI Brief"
+security_scan_at: "2026-08-27"
+
+provisioners:
+tavily:
+  display_name: "Tavily"
+  category: "web_search_enhancement"
+  status: "VERIFIED"
+  official_docs: "https://docs.tavily.com/"
+  auth_type: "api_key"
+  secret_ref: "password-manager://Academic API - Tavily/api_key"
+  pricing: "free 1000 credits/month (basic=1 credit)"
+  rate_limit: "dashboard-defined"
+  tested: "2026-08-27 search HTTP 200"
+  notes:
+    - 双账号池：github 账号 key 由 DSH harness 常驻使用；google 账号 key 进项目 .env
+firecrawl:
+  display_name: "Firecrawl"
+  category: "web_scrape_crawl"
+  status: "VERIFIED"
+  official_docs: "https://docs.firecrawl.dev/"
+  auth_type: "api_key"
+  secret_ref: "password-manager://Academic API - Firecrawl/api_key"
+  pricing: "free 1000 credits/month, no card"
+  rate_limit: "low tier (2 concurrent)"
+  tested: "2026-08-27 credit-usage HTTP 200 (github 1021 / google 1400 remaining, period end 2026-09-17)"
+  notes:
+    - 本项目只读用法 /v1/scrape 与 /v1/search；不批量抓 PDF
+exa:
+  display_name: "Exa"
+  category: "semantic_search_papers"
+  status: "VERIFIED"
+  official_docs: "https://docs.exa.ai/"
+  auth_type: "api_key"
+  secret_ref: "password-manager://Academic API - Exa/api_key"
+  pricing: "free tier: $20 signup + $10/month recurring credits"
+  rate_limit: "pay-as-you-go math"
+  tested: "2026-08-27 /search HTTP 200"
+  notes:
+    - category=papers 用于相关工作发现；普通关键词检索不优先
+linkup:
+  display_name: "Linkup"
+  category: "web_search_enhancement"
+  status: "VERIFIED"
+  official_docs: "https://docs.linkup.so/"
+  auth_type: "api_key"
+  secret_ref: "password-manager://Academic API - Linkup/api_key"
+  pricing: "free plan ~4000 queries"
+  rate_limit: "plan-defined"
+  tested: "2026-08-27 /v1/search HTTP 200 (body 用 q+outputType=searchResults)"
+serpapi:
+  display_name: "SerpAPI"
+  category: "google_serp"
+  status: "VERIFIED"
+  official_docs: "https://serpapi.com/search-api"
+  auth_type: "api_key"
+  secret_ref: "password-manager://Academic API - SerpApi/api_key"
+  pricing: "free plan 250 searches/month"
+  rate_limit: "50/hour throughput"
+  tested: "2026-08-27 /account.json Active, 250/250 left, renewal 2026-09-27"
+  notes:
+    - 仅关键词已知时兜底；边界规则同 Tavily——不得单独建立论文主记录
+youcom:
+  display_name: "You.com API"
+  category: "web_answer_api"
+  status: "BLOCKED"
+  official_docs: "https://you.com/docs"
+  auth_type: "api_key"
+  secret_ref: "password-manager://Academic API - You.com/api_key"
+  pricing: "$100 signup grant (official site)"
+  rate_limit: "n/a until activated"
+  tested: "2026-08-27 FAILED: api.ydc-index.io 403 Forbidden (X-API-Key & Bearer); api.you.com connect fail HTTP 000"
+  notes:
+    - 阻塞分类 REGION_OR_ACTIVATION_REQUIRED；恢复动作：浏览器登录 you.com 平台确认 key 状态/区域限制
+crossref:
+  display_name: "Crossref REST API"
+  category: "scholarly_metadata"
+  status: "NO_AUTH_READY->VERIFIED"
+  official_docs: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+  auth_type: "none_polite_pool"
+  pricing: "free"
+  rate_limit: "polite pool w/ mailto"
+  tested: "2026-08-27 works rows=1 HTTP 200"
+  notes:
+    - enricher 已上线(crossref-work-json.v1)；生产需带 UA+mailto
+datacite:
+  display_name: "DataCite Public API"
+  category: "doi_metadata"
+  status: "VERIFIED_NO_AUTH"
+  official_docs: "https://support.datacite.org/docs/rest-api"
+  auth_type: "none"
+  pricing: "free"
+  rate_limit: "fair use"
+  tested: "2026-08-27 doi/10.5438/0012 HTTP 200"
+  notes:
+    - 不申请 DOI 写入权限
+arxiv:
+  display_name: "arXiv API"
+  category: "preprints"
+  status: "ADAPTER_LIVE_RECHECKED"
+  official_docs: "https://info.arxiv.org/help/api/"
+  auth_type: "none"
+  pricing: "free"
+  rate_limit: ">=3s interval, single connection"
+  tested: "2026-08-27 export.arxiv.org HTTP 200"
+  notes:
+    - 适配器 arxiv-atom.v1 上线；勿批量抓 PDF
+europepmc:
+  display_name: "Europe PMC"
+  category: "biomedical_literature"
+  status: "ADAPTER_LIVE_RECHECKED"
+  official_docs: "https://europepmc.org/RestfulWebService"
+  auth_type: "none"
+  pricing: "free"
+  rate_limit: "polite"
+  tested: "2026-08-27 HTTP 200"
+  notes:
+    - 适配器 europepmc-search-json.v1 上线
+biorxiv:
+  display_name: "bioRxiv/medRxiv"
+  category: "preprints"
+  status: "ADAPTER_LIVE_RECHECKED"
+  official_docs: "https://api.biorxiv.org/"
+  auth_type: "none"
+  pricing: "free"
+  rate_limit: "fair use"
+  tested: "2026-08-27 details HTTP 200"
+  notes:
+    - 适配器 biorxiv-details-json.v1 上线
+opencitations:
+  display_name: "OpenCitations"
+  category: "citation_network"
+  status: "VERIFIED_NO_AUTH"
+  official_docs: "https://opencitations.net/index/api/v2"
+  auth_type: "none"
+  pricing: "free, token recommended later"
+  rate_limit: "polite (10 rps guidance)"
+  tested: "2026-08-27 /citations/doi:10.1038/nature12373 HTTP 200 (注意路径是 citations 不是 citation)"
+  notes:
+    - 如官方建议 Access Token 再申请并入密码书
+clinicaltrials:
+  display_name: "ClinicalTrials.gov v2"
+  category: "trials_registry"
+  status: "VERIFIED_NO_AUTH"
+  official_docs: "https://clinicaltrials.gov/data-api"
+  auth_type: "none"
+  pricing: "free"
+  rate_limit: "~10 rps cap"
+  tested: "2026-08-27 studies pageSize=1 HTTP 200"
+dblp:
+  display_name: "DBLP"
+  category: "cs_bibliography"
+  status: "VERIFIED_NO_AUTH"
+  official_docs: "https://dblp.org/faq/How+to+use+the+dblp+search+API.html"
+  auth_type: "none"
+  pricing: "free"
+  rate_limit: "1-2 rps polite"
+  tested: "2026-08-27 publ search HTTP 200"
+zenodo:
+  display_name: "Zenodo Public Records"
+  category: "datasets_software"
+  status: "VERIFIED_NO_AUTH"
+  official_docs: "https://developers.zenodo.org/"
+  auth_type: "none_anonymous_read"
+  pricing: "free"
+  rate_limit: "anonymous low"
+  tested: "2026-08-27 records?q HTTP 200"
+  notes:
+    - 先匿名读；需要更高额度再挂 token
+ror:
+  display_name: "ROR organizations"
+  category: "institution_ids"
+  status: "VERIFIED_NO_AUTH"
+  official_docs: "https://ror.readme.io/"
+  auth_type: "none (v2 public)"
+  pricing: "free"
+  rate_limit: "polite"
+  tested: "2026-08-27 v2/organizations?query HTTP 200"
+openreview:
+  display_name: "OpenReview Public API"
+  category: "peer_review_signals"
+  status: "BLOCKED"
+  official_docs: "https://docs.openreview.net/getting-started/using-the-api"
+  auth_type: "guest_public"
+  pricing: "free"
+  rate_limit: "-"
+  tested: "2026-08-27 api2 403 ChallengeRequiredError (UA 直连与 Mozilla UA 均 403)"
+  notes:
+    - 阻塞分类 CAPTCHA/BOT_CHALLENGE_REQUIRED；浏览器可达。Epic F3 接入前需换网络或正式 client 方式复测
+zbmath:
+  display_name: "zbMATH Open API"
+  category: "mathematics_bibliography"
+  status: "VERIFY_PENDING"
+  official_docs: "https://api.zbmath.org/"
+  auth_type: "none_agreed_terms_pending_check"
+  pricing: "free (open)"
+  rate_limit: "-"
+  tested: "2026-08-27 _structured_search HTTP 400 Bad Request，两种参数形态均失败 — API 契约疑似变更"
+  notes:
+    - DOCUMENTATION_CONFLICT：下次以官方 openapi 规范为准重验；条款接受由用户确认后进行
+unpaywall:
+  display_name: "Unpaywall"
+  category: "open_access_discovery"
+  status: "AWAITING_USER"
+  official_docs: "https://unpaywall.org/products/api"
+  auth_type: "email_param"
+  pricing: "free"
+  rate_limit: "100k/day w/ email"
+  tested: "not run (需确认邮箱)"
+  notes:
+    - 等一次性确认清单里的邮箱字段
+openalex-account:
+  display_name: "OpenAlex (free key)"
+  category: "scholarly_graph"
+  status: "AWAITING_USER"
+  official_docs: "https://help.openalex.org/api/authentication/"
+  auth_type: "mailto_now_key_optional"
+  pricing: "free tier generous"
+  rate_limit: "10 rps + premium key"
+  tested: "2026-08-27 keyless mailto HTTP 200"
+  notes:
+    - enricher 已用无键态；账号注册遇邮箱验证→用户完成
+semantic_scholar:
+  display_name: "Semantic Scholar API"
+  category: "scholarly_graph_citations"
+  status: "AWAITING_USER"
+  official_docs: "https://www.semanticscholar.org/product/api"
+  auth_type: "api_key_application"
+  pricing: "free key by application"
+  rate_limit: "shared pool 1000 rps default; key faster"
+  tested: "not run (key 未申请)"
+  notes:
+    - 申请表用统一英文说明；获批后存密码书
+ncbi:
+  display_name: "NCBI E-utilities Key"
+  category: "biomedical_primary"
+  status: "AWAITING_USER"
+  official_docs: "https://www.ncbi.nlm.nih.gov/account/"
+  auth_type: "account+api_key"
+  pricing: "free"
+  rate_limit: "3 rps no-key / 10 rps keyed"
+  tested: "adapter live at 3rps (PubMed)"
+  notes:
+    - 注册邮箱验证归用户
+github_token:
+  display_name: "GitHub Token (community signals)"
+  category: "research_code"
+  status: "ALREADY_STORED"
+  official_docs: "https://docs.github.com/rest"
+  auth_type: "token"
+  secret_ref: "密码书 private-ai-api-secrets.json entries[14] → 项目 .env GITHUB_TOKEN"
+  pricing: "free"
+  rate_limit: "5000/hr authenticated"
+  tested: "2026-08-27 验证 5000/hr"
+huggingface:
+  display_name: "Hugging Face read-only token"
+  category: "models_datasets"
+  status: "AWAITING_USER"
+  official_docs: "https://huggingface.co/settings/tokens"
+  auth_type: "read_only_fine_grained"
+  pricing: "free"
+  rate_limit: "public endpoints generous"
+  tested: "not run"
+  notes:
+    - 仅 read 权限；gated 许可不自动同意
+orcid_public:
+  display_name: "ORCID Public API"
+  category: "author_disambiguation"
+  status: "AWAITING_USER_TERMS"
+  official_docs: "https://info.orcid.org/documentation/integration-guide/registering-a-public-api-client/"
+  auth_type: "client_credentials_public"
+  pricing: "free"
+  rate_limit: "-"
+  tested: "not applicable"
+  notes:
+    - redirect URI 未定 → 不编造地址
+ieee:
+  display_name: "IEEE Xplore Metadata API"
+  category: "publisher_metadata"
+  status: "AWAITING_USER"
+  official_docs: "https://developer.ieee.org/"
+  auth_type: "free_key_registration"
+  pricing: "free tier (500 calls/day typical)"
+  rate_limit: "tiered"
+  tested: "not run"
+springer_nature:
+  display_name: "Springer Nature Meta/OA API"
+  category: "publisher_metadata"
+  status: "AWAITING_USER"
+  official_docs: "https://dev.springernature.com/"
+  auth_type: "free_key_registration"
+  pricing: "free Meta/OA tier"
+  rate_limit: "tiered"
+  tested: "not run"
+  notes:
+    - 不开 Premium/TDM

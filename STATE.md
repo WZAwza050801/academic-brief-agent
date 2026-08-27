@@ -99,3 +99,10 @@
 - 2026-08-27 Phase 4 核心完成：rule-analyzer（真实 PaperBrief 带证据引用）；
   日报工作流（封闭式幂等+同日飞书补发）；飞书卡片适配器；schema 升 0.1.1
   （doi_url 可空）；89 测试全绿；scripts/run_daily.py 全链入口
+
+- 2026-08-27 学术/搜索 API 接入批次完成（桌面《searchapi配置文档》流程执行）：
+  7/8 商业 key 烟测 VERIFIED 并入密码书（tavily×2/firecrawl×2/exa/linkup/serpapi），
+  You.com BLOCKED(403) 未耗赠金；公开 API 新增 6 源 NO_AUTH_READY；
+  OpenReview BLOCKED(bot挑战)、zbMATH VERIFY_PENDING；产物：
+  config/api_registry.yaml + docs/api-onboarding/ + logs/events.jsonl；
+  .env 配 google 池 key（DSH 常驻池不动）；改动未 commit 待批
