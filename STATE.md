@@ -14,7 +14,13 @@
 
 ## 立即执行队列（审查后重排，2026-08-28）
 
-1. [ ] S1 测试库隔离（TEST_DATABASE_URL；conftest 不再清 dev 库）——P0
+1. [x] S1 测试库隔离（TEST_DATABASE_URL；conftest 不再清 dev 库）——P0
+   完成记录（2026-08-28）：`tests/integration/conftest.py` 在收集阶段将整个 pytest
+   进程重定向到独立测试库（TEST_DATABASE_URL 或自动派生/创建 academic_brief_test，
+   库名必须含 "test" 否则拒绝收集），并自动建库+跑迁移；CI integration job 改用
+   academic_brief_test；README 记录用法。验收（verified）：dev 库有数据
+   （works=1/delivery_attempts=3/digests=1/assessments=5…）时全套 152 测试通过，
+   dev 库各表行数逐项不变；测试数据全部落在新建的 academic_brief_test。
 2. [ ] S2 处置越权 commit cd50783（revert + GitHub 分支保护禁直推）——P0
 3. [ ] S3 provenance 记真实分析器版本 + LLM 429/5xx 退避重试 + 数值核验扩全字段——P1
 4. [ ] S4 verify_claims 独立 DAG 步骤 + quality_gate 迁出 phase0_smoke 并扩充

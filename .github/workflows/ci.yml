@@ -35,32 +35,35 @@ jobs:
 
   integration:
     # PostgreSQL 由 service 容器提供；测试本身不访问互联网
+    # S1 测试库隔离：service 建的即测试库（academic_brief_test），
+    # conftest 强制 TEST_DATABASE_URL 且库名必须含 "test"，杜绝清生产库
     runs-on: ubuntu-latest
     services:
       postgres:
         image: pgvector/pgvector:pg16
         env:
-          POSTGRES_DB: academic_brief
+          POSTGRES_DB: academic_brief_test
           POSTGRES_USER: brief
           POSTGRES_PASSWORD: ci_password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U brief -d academic_brief"
+          --health-cmd "pg_isready -U brief -d academic_brief_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
       POSTGRES_PASSWORD: ci_password
       POSTGRES_HOST: localhost
-      POSTGRES_DB: academic_brief
+      POSTGRES_DB: academic_brief_test
+      TEST_DATABASE_URL: postgresql+psycopg://brief:ci_password@localhost:5432/academic_brief_test
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           python-version-file: .python-version
       - run: uv sync --frozen
-      - name: Apply migrations
+      - name: Apply migrations (test database)
         run: uv run alembic upgrade head
       - name: Run integration tests
         run: uv run pytest tests/integration -q

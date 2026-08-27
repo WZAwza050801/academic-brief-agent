@@ -65,7 +65,14 @@ uv run python scripts/dev_bootstrap.py
 
 # 4. 测试
 uv run pytest tests/unit -q               # 无外网、无数据库
-uv run pytest tests/integration -q        # 需要本地 PostgreSQL
+uv run pytest tests/integration -q        # 需要本地 PostgreSQL（只打测试库，见下）
+
+# 测试库隔离（S1，2026-08-28）：集成测试被强制重定向到独立测试库
+#   - 未设 TEST_DATABASE_URL 时，自动在本地服务器创建 academic_brief_test 并应用迁移；
+#   - 测试库名必须含 "test"，否则收集阶段直接失败——测试永不清空开发/生产库。
+# 显式指定测试库（CI 即此用法）：
+#   TEST_DATABASE_URL=postgresql+psycopg://brief:<pw>@localhost:5432/academic_brief_test \
+#     uv run pytest tests/integration -q
 
 # 5. 每日快报全链（离线演示；.env 配 FEISHU_WEBHOOK_URL 后真实发送）
 uv run python scripts/run_daily.py --offline
