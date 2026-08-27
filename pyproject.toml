@@ -1,0 +1,41 @@
+# Epic A1 将锁定全部依赖版本；当前为设计文档 §4 技术栈的最小骨架。
+[project]
+name = "academic-brief"
+version = "0.0.1"
+description = "BME x Deep Learning 学术快报 Agent：发现→归一→分析→核验→发布流水线"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.9",
+    "prefect>=3.1",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.14",
+    "pgvector>=0.3",
+    "jinja2>=3.1",
+    "httpx>=0.28",
+    "structlog>=24.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/academic_brief"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

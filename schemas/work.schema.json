@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "academic-brief/schemas/work.schema.json",
+  "version": "0.1.0",
+  "title": "Work（规范论文实体）",
+  "description": "works 表的平台无关视图；数据库是真相源（设计文档 §3.1/§6.1）。",
+  "type": "object",
+  "required": ["title"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "canonical_doi": { "type": "string", "pattern": "^10\\..+/.+" },
+    "pmid": { "type": "string" },
+    "pmcid": { "type": "string" },
+    "arxiv_id": { "type": "string", "pattern": "^\\d{4}\\.\\d{4,5}(v\\d+)?$" },
+    "openalex_id": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "abstract": { "type": ["string", "null"] },
+    "authors": { "type": "array", "items": { "$ref": "#/$defs/author" } },
+    "venue": { "$ref": "#/$defs/venue" },
+    "work_type": { "enum": ["article", "preprint", "review", "editorial", "dataset"] },
+    "peer_review_status": { "enum": ["preprint", "peer_reviewed", "unknown"] },
+    "dates": { "$ref": "#/$defs/dates" },
+    "topics": { "type": "array", "items": { "type": "string" } },
+    "language": { "type": "string" },
+    "retraction_status": { "enum": ["normal", "corrected", "retracted", "expression_of_concern"] },
+    "source_records": { "type": "array", "items": { "$ref": "#/$defs/source_record" } }
+  },
+  "$defs": {
+    "author": {
+      "type": "object",
+      "required": ["display_name"],
+      "properties": {
+        "display_name": { "type": "string" },
+        "orcid": { "type": ["string", "null"] },
+        "affiliations": { "type": "array", "items": { "type": "string" } },
+        "is_corresponding": { "type": "boolean" }
+      }
+    },
+    "venue": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "issn": { "type": ["string", "null"] },
+        "publisher": { "type": ["string", "null"] }
+      }
+    },
+    "dates": {
+      "type": "object",
+      "description": "时间语义必须分离（设计文档 §5.3）；今日新论文依据 first_seen_at + 可信在线发布日期。",
+      "properties": {
+        "first_seen_at": { "type": "string", "format": "date-time" },
+        "preprint_date": { "type": ["string", "null"], "format": "date" },
+        "published_online_at": { "type": ["string", "null"], "format": "date" },
+        "issue_date": { "type": ["string", "null"], "format": "date" },
+        "updated_at_source": { "type": ["string", "null"], "format": "date-time" },
+        "version_number": { "type": ["integer", "null"] }
+      }
+    },
+    "source_record": {
+      "type": "object",
+      "required": ["source_id", "external_id"],
+      "properties": {
+        "source_id": { "type": "string" },
+        "external_id": { "type": "string" },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "response_hash": { "type": "string" },
+        "parser_version": { "type": "string" }
+      }
+    }
+  }
+}

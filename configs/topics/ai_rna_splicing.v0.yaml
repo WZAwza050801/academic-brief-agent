@@ -1,0 +1,44 @@
+# 首批两个重点专题之一（设计文档 §26）。
+# 注意：SpTransformer 归属本专题，同时与 omics_drug_discovery 共享
+# "转录组学""序列基础模型"标签——论文必须可多专题（§2.1）。
+id: ai_rna_splicing
+version: 0
+display_name: AI for RNA Splicing 与调控基因组学
+scope_notes: |
+  剪接位点预测、变异效应预测、isoform 组装；
+  组织特异性剪接、长程调控和序列建模；
+  SpliceAI、SpTransformer、Nucleotide Transformer 等模型路线；
+  RNA-seq、长读长测序、GENCODE、GTEx 等数据和评测；
+  疾病相关异常剪接与临床解释。
+queries:
+  positive_terms:         # TODO: 扩充至 ≥30
+    - alternative splicing
+    - splice site prediction
+    - isoform assembly
+    - variant effect prediction splicing
+    - SpliceAI
+    - tissue-specific splicing
+  negative_terms:         # TODO: 扩充至 ≥10
+    - mechanical splicing
+    - splicing fiber optic cable
+    - rope splicing
+sources:
+  - nature_methods_rss
+  - genome_biology_rss
+  - bioinformatics_rss
+venues:
+  priority:               # TODO: 扩充至 ≥20
+    - Nature Methods
+    - Genome Biology
+    - Bioinformatics
+    - Genome Research
+    - Cell
+ranking_profile: regulatory_genomics_v1
+analysis_rubric: computational_biology_v1
+acceptance:
+  golden_set_target: 100
+  recall_targets:          # Phase 2 验收（§21）：能召回 SpliceAI/SpTransformer 同类工作
+    - SpliceAI 同类工作
+    - SpTransformer 同类工作
+  must_exclude:
+    - 机械领域 splicing

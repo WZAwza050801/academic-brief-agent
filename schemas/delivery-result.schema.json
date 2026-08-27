@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "academic-brief/schemas/delivery-result.schema.json",
+  "version": "0.1.0",
+  "title": "DeliveryResult（渠道发送结果）",
+  "description": "DeliveryChannel.send 的返回契约（设计文档 §12.5、§6.8）。发送必须携带幂等键。",
+  "type": "object",
+  "required": ["channel", "status", "idempotency_key"],
+  "properties": {
+    "channel": { "enum": ["feishu", "html", "email", "pdf"] },
+    "destination": { "type": ["string", "null"] },
+    "status": { "enum": ["sent", "failed", "skipped"] },
+    "idempotency_key": { "type": "string", "description": "digest_id + channel + destination + template_version" },
+    "provider_response_id": { "type": ["string", "null"] },
+    "published_url": { "type": ["string", "null"], "format": "uri", "description": "飞书/邮件消息只能指向已成功发布的 HTML 页面（§15.2）" },
+    "error": { "type": ["string", "null"] },
+    "attempted_at": { "type": "string", "format": "date-time" }
+  }
+}

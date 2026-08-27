@@ -1,0 +1,31 @@
+id: omics_drug_discovery
+version: 0
+display_name: 组学、生物信息学与药物发现
+scope_notes: |
+  基因组、转录组、蛋白组、单细胞、多组学；
+  序列模型、结构预测、功能预测和生成式药物设计；
+  生物网络、靶点发现和虚拟筛选。
+queries:
+  positive_terms:         # TODO: 扩充至 ≥30
+    - single-cell RNA-seq foundation model
+    - protein structure prediction
+    - generative molecular design
+    - drug target discovery graph
+    - virtual screening deep learning
+  negative_terms:         # TODO: 扩充至 ≥10
+    - chemical synthesis protocol
+    - clinical trial logistics
+sources:
+  - nature_methods_rss
+  - genome_biology_rss
+  - dgbioinformatics_rss
+venues:
+  priority:               # TODO: 扩充至 ≥20
+    - Nature Methods
+    - Genome Biology
+    - Bioinformatics
+    - Nature Chemical Biology
+ranking_profile: computational_biology_v1
+analysis_rubric: computational_biology_v1
+acceptance:
+  golden_set_target: 100

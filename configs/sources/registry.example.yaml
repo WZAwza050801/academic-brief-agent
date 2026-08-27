@@ -1,0 +1,54 @@
+# 来源配置示例：适配器上线时复制为 registry.yaml 并按需启用（Epic B）。
+# 真实状态登记在 docs/SOURCE_REGISTRY.md；密钥一律走环境变量（§18.1）。
+source_defaults:
+  rate_limit_per_second: 1
+  backoff: exponential
+  snapshot_raw_response: true
+
+sources:
+  - id: pubmed
+    enabled: false            # Epic B1 启用
+    layer: primary_index
+    base_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/
+    incremental: true
+    cursor_field: datemodified
+    notes: 带 NCBI_API_KEY 时限流 10 req/s，否则 3 req/s
+
+  - id: europe_pmc
+    enabled: false            # Epic B2 启用
+    layer: primary_index
+    base_url: https://www.ebi.ac.uk/europepmc/webservices/rest/
+    incremental: true
+    notes: 开放全文 XML 优先源（§8.1）
+
+  - id: biorxiv
+    enabled: false            # Epic B3
+    layer: primary_index
+    base_url: https://api.biorxiv.org/
+    incremental: true
+
+  - id: arxiv
+    enabled: false            # Epic B3
+    layer: primary_index
+    base_url: http://export.arxiv.org/api/
+    incremental: true
+
+  - id: crossref
+    enabled: false            # Epic B4（元数据补全）
+    layer: primary_index
+    base_url: https://api.crossref.org/
+
+  - id: openalex
+    enabled: false            # Epic B4（元数据补全 / ID 映射）
+    layer: primary_index
+    base_url: https://api.openalex.org/
+
+  - id: tavily
+    enabled: false            # 增强搜索，非论文主索引（ADR-0001 主题）
+    layer: augmentation
+    notes: 结果必须解析出 DOI/PMID/arXiv ID 等才能建论文记录，否则只进 community_items
+
+  - id: github
+    enabled: false            # Epic F2（社区信号）
+    layer: community_signal
+    notes: 只取速度与分位数，不取绝对累计数（§9.3）

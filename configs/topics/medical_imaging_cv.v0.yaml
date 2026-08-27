@@ -1,0 +1,35 @@
+# 专题包骨架：领域知识放配置，不散落在提示词（设计文档 §2.2）。
+# 验收条件见 §2.3：≥30 正向词、≥10 排除词、≥20 重点期刊/会议、100 篇标注历史论文。
+# TODO(C1/C2/C3)：当前词表为种子示例，远未达标，正式 v1 前必须补齐。
+id: medical_imaging_cv
+version: 0
+display_name: 医学影像与计算机视觉
+scope_notes: |
+  CT、MRI、PET、超声、病理、眼底、内镜；
+  分割、检测、重建、配准、生成、诊断、预后；
+  医学多模态模型和影像基础模型。
+queries:
+  positive_terms:         # TODO: 扩充至 ≥30
+    - medical image segmentation
+    - anomaly detection medical imaging
+    - whole slide image
+    - medical vision-language model
+    - image reconstruction CT MRI
+  negative_terms:         # TODO: 扩充至 ≥10
+    - image forensics watermark
+    - photorealistic photography
+sources:                  # 主索引全量；此处仅声明重点直连（B 层）
+  - nature_medicine_rss
+  - miccai_proceedings
+  - rsna_news
+venues:
+  priority:               # TODO: 扩充至 ≥20（含会议）
+    - Nature Medicine
+    - Medical Image Analysis
+    - IEEE TMI
+    - MICCAI
+    - Radiology
+ranking_profile: medical_imaging_v1   # configs/ranking/
+analysis_rubric: computational_imaging_v1
+acceptance:
+  golden_set_target: 100  # Epic C5 建立前为 0

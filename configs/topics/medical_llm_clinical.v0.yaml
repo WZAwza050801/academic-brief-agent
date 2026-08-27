@@ -1,0 +1,32 @@
+id: medical_llm_clinical
+version: 0
+display_name: 医疗大模型与临床预测
+scope_notes: |
+  临床 NLP、电子病历、医疗多模态、基础模型；
+  风险预测、临床决策支持、Agent 和工具调用；
+  安全性、偏差、外部验证与真实世界部署。
+queries:
+  positive_terms:         # TODO: 扩充至 ≥30
+    - medical large language model
+    - clinical decision support LLM
+    - electronic health record prediction
+    - medical agent tool use
+    - clinical LLM safety evaluation
+  negative_terms:         # TODO: 扩充至 ≥10
+    - hospital administration software
+    - health insurance billing
+sources:
+  - nejm_ai
+  - jama_network_rss
+  - the_lancet_digital_health_rss
+venues:
+  priority:               # TODO: 扩充至 ≥20
+    - NEJM AI
+    - Lancet Digital Health
+    - JAMA Network Open
+    - npj Digital Medicine
+    - JAMIA
+ranking_profile: clinical_llm_v1
+analysis_rubric: clinical_evidence_v1
+acceptance:
+  golden_set_target: 100

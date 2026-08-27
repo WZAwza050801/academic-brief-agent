@@ -1,0 +1,30 @@
+id: biosignal_wearables
+version: 0
+display_name: 生物信号与可穿戴设备
+scope_notes: |
+  ECG、EEG、EMG、PPG、呼吸、步态；
+  时序建模、异常检测、连续监测和边缘学习；
+  传感器、数字生物标志物和可穿戴临床验证。
+queries:
+  positive_terms:         # TODO: 扩充至 ≥30
+    - ECG deep learning
+    - wearable sensing
+    - digital biomarkers
+    - seizure detection EEG
+    - sleep staging PPG
+  negative_terms:         # TODO: 扩充至 ≥10
+    - electronic circuit testing
+    - power signal grid
+sources:
+  - ieee_tbme
+  - nature_biomedical_engineering_rss
+venues:
+  priority:               # TODO: 扩充至 ≥20
+    - Nature Biomedical Engineering
+    - IEEE TBME
+    - npj Digital Medicine
+    - JBHI
+ranking_profile: biosignal_v1
+analysis_rubric: clinical_validation_v1
+acceptance:
+  golden_set_target: 100

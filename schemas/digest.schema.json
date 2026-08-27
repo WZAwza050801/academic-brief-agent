@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "academic-brief/schemas/digest.schema.json",
+  "version": "0.1.0",
+  "title": "Digest（日报/周报/提醒统一对象）",
+  "description": "平台无关快报对象（设计文档 §12.2–12.4、§6.7）。渲染为飞书卡片、HTML、PDF 前先过此契约与硬门禁。",
+  "type": "object",
+  "required": ["digest_id", "digest_type", "generated_at", "coverage_window", "items"],
+  "properties": {
+    "digest_id": { "type": "string", "format": "uuid" },
+    "digest_type": { "enum": ["daily", "weekly", "major_alert"] },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "coverage_window": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      }
+    },
+    "situation_summary": { "type": ["string", "null"], "description": "日报：今日一句话态势；周报：执行摘要" },
+    "topic_sections": {
+      "type": "array",
+      "description": "分专题简报 / 趋势与争议",
+      "items": {
+        "type": "object",
+        "required": ["topic_id", "entries"],
+        "properties": {
+          "topic_id": { "type": "string" },
+          "title": { "type": "string" },
+          "entries": { "type": "array", "items": { "$ref": "#/$defs/digest_item" } },
+          "trend_note": { "type": ["string", "null"], "description": "周报：趋势/分歧/方法迁移；须有跨论文证据" }
+        }
+      }
+    },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/digest_item" } },
+    "rising_community_items": { "type": "array", "description": "社区关注上升项；数据缺失时不显示、不补估计值（§13.2）", "items": { "type": "object" } },
+    "provenance": { "$ref": "#/$defs/provenance" },
+    "auto_generated_notice": { "type": "string", "description": "自动生成声明 + 反馈入口（§13.3）" }
+  },
+  "$defs": {
+    "digest_item": {
+      "type": "object",
+      "required": ["paper_brief"],
+      "properties": {
+        "paper_brief": { "$ref": "paper-brief.schema.json" },
+        "tier": { "enum": ["featured", "topic", "scan"], "description": "重点/分专题/扫一眼" },
+        "reason_selected": { "type": ["string", "null"] }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "快报可审计：查询窗口、论文版本、模板/提示词/模型版本（§6.7）",
+      "properties": {
+        "template_version": { "type": "string" },
+        "prompt_versions": { "type": "object" },
+        "model_versions": { "type": "object" },
+        "query_log_ref": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

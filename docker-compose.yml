@@ -1,0 +1,35 @@
+# Epic A2：本地开发栈。api / worker 服务在 Phase 0 完成后补齐；镜像版本届时锁定。
+services:
+  postgres:
+    image: pgvector/pgvector:pg16        # PostgreSQL + pgvector（§4 语义检索）
+    environment:
+      POSTGRES_DB: academic_brief
+      POSTGRES_USER: brief
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brief -d academic_brief"]
+      interval: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest             # TODO(A2)：锁定版本
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: brief
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set in .env}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  # api:      # FastAPI 管理与查询接口（Phase 0 后补齐）
+  # worker:   # Prefect worker（Phase 0 后补齐）
+
+volumes:
+  pg_data:
+  minio_data:
