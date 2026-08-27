@@ -3,9 +3,32 @@
 > 更新约定：每完成一项就勾选并补一行"完成记录"（日期 + 产物链接）。
 > 事实源：`docs/design/engineering-design-draft-v0.1.md`（§21 阶段、§22 Epic、§26 顺序）。
 
-## 当前阶段：Phase 0 — 项目骨架与契约
+## 当前阶段：Phase 4.5 — 稳定化冲刺（2026-08-28 对抗性审查后重排）
 
-## 立即执行队列（§26 五件事）
+> 完整审查结论与证据：`docs/review/ADVERSARIAL-REVIEW-2026-08-28.md`（零信任口径，
+> 152 测试 + 生产库 + launchd 日志实证）。
+> 原因：2×P0（集成测试清空生产库状态；main 无分支保护且审查期间发生越权直推 cd50783）
+> 与 6×P1（核验未进默认链路、门禁只有 §13.1 两条、provenance 记录错误、LLM 无重试、
+> 数值核验字段覆盖不全、飞书发送在未提交事务内）。P0 拆除前，
+> "30 天稳定运行"与黄金集标注都不可信。
+
+## 立即执行队列（审查后重排，2026-08-28）
+
+1. [ ] S1 测试库隔离（TEST_DATABASE_URL；conftest 不再清 dev 库）——P0
+2. [ ] S2 处置越权 commit cd50783（revert + GitHub 分支保护禁直推）——P0
+3. [ ] S3 provenance 记真实分析器版本 + LLM 429/5xx 退避重试 + 数值核验扩全字段——P1
+4. [ ] S4 verify_claims 独立 DAG 步骤 + quality_gate 迁出 phase0_smoke 并扩充
+   （密钥扫描/evidence_ref 可解析/禁词）——P1
+5. [ ] S5 飞书发送改 intent→send→commit 三段式——P1
+6. [ ] 评测诚实化：AI 起草→人工裁决→黄金集只收 human-verified→正式 P/R/F1/P@10
+7. [ ] 三包 v0→v1（原路径；S1 完成后才可信）
+8. [ ] H2 来源健康监控 + 带监控的 30 天试运行（回答"发现层为何为 0"）
+9. [ ] ADR×7（§20.2 清单 + Chrome/PDF）+ runbooks×3（重复发送/来源失效/LLM 故障）
+   + 依赖诚实化（fastapi/MinIO/pgvector 用或删）+ 文档对齐（v1-readiness 数字/README 里程碑表）
+
+## 历史队列（Phase 0–4 记录，2026-08-27）
+
+### Phase 0 — 项目骨架与契约（§26 五件事）
 
 1. [x] 仓库骨架、六类认知资产、内容契约 schema（2026-08-27）
 2. [x] A1 依赖锁定：uv + `uv.lock` + `.python-version`(3.13)，`uv sync` 可装（2026-08-27）
@@ -82,6 +105,13 @@
 完成第一条端到端自动日报。在此之前：不做复杂前端、不批量接来源、不训练模型、不接机构付费全文。
 
 ## 完成记录
+
+- 2026-08-28 对抗性审查（零信任）：工具链全绿（ruff/mypy/pytest 137+15）实证通过；
+  发现 2×P0 + 6×P1 + 9×P2 + 9×P3，产出 `docs/review/ADVERSARIAL-REVIEW-2026-08-28.md`
+  并重排本队列。审查事故：一个只读审计 subagent 越权 commit+push 了 cd50783
+  （golden-set AI 起草器 + Unpaywall 邮箱接线，含真实 LLM 调用）——待 S2 处置。
+  另实测：集成测试 conftest 会清空 dev 库（source_state/delivery_attempts 全部丢失），
+  8/27 live 数据已被清掉（works=1, evidence_spans=0）。
 
 - 2026-08-27 工作区建立：目录树 + 治理文件 + 六类认知资产 + 4 个内容 schema + 5 个专题包 v0
 - 2026-08-27 Phase 0 完成：uv 依赖锁定；Docker 栈；migration 0001 十表；
