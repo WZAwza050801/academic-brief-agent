@@ -41,6 +41,23 @@ from ..workflows.phase0_smoke import quality_gate
 log = structlog.get_logger("alert_cycle")
 
 CANDIDATE_LIMIT = 10
+_TAVILY: object | None = None
+_TAVILY_LOADED = False
+
+
+def _get_tavily_adapter():
+    """惰性单例：TAVILY_API_KEY 存在才启用（§5.1C 结果只进 community_items）。"""
+    global _TAVILY, _TAVILY_LOADED
+    if not _TAVILY_LOADED:
+        _TAVILY_LOADED = True
+        import os
+
+        key = os.environ.get("TAVILY_API_KEY")
+        if key:
+            from ..sources.tavily import TavilyAdapter
+
+            _TAVILY = TavilyAdapter(key)
+    return _TAVILY if _TAVILY is not None else None
 
 
 @dataclass
@@ -181,6 +198,42 @@ def run_alert_cycle(
                 report.observed_signals += 1
             else:
                 community = no_signal_score()
+
+            # 1b) Tavily 网页信号（env 门控；双源印证 §9.3）
+            tavily_confirmed = False
+            tavily_adapter = _get_tavily_adapter()
+            if tavily_adapter is not None and obs is not None:
+                try:
+                    tavily_payloads = tavily_adapter.observe_for_title(work.title, observed_at=now)
+                except Exception as exc:  # noqa: BLE001 - 增强源故障不阻塞主流程
+                    log.warning("alert.tavily_failed", error=str(exc), run_id=run_id)
+                    tavily_payloads = []
+                if tavily_payloads:
+                    tavily_confirmed = True
+                    with session_factory() as session:
+                        fresh_t = session.get(Work, work.id)
+                        if fresh_t is not None:
+                            for tp in tavily_payloads:
+                                session.add(
+                                    CommunityItem(
+                                        source=tp["source"],
+                                        external_id=tp["external_id"],
+                                        title=tp["title"],
+                                        work_id=fresh_t.id,
+                                        observed_at=now,
+                                        window_hours=str(tp["window_hours"]),
+                                        raw_value=tp["raw_value"],
+                                        normalized_value=None,
+                                        evidence_url=tp["evidence_url"],
+                                        confidence=tp["confidence"],
+                                    )
+                                )
+                            session.commit()
+                    report.observed_signals += len(tavily_payloads)
+            if tavily_confirmed:
+                from ..ranking.community import apply_cross_source_confirmation
+
+                community = apply_cross_source_confirmation(community)
 
             # 2) 分析 + 门禁（需要 session 查重）
             with session_factory() as session:

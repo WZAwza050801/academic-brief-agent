@@ -98,3 +98,21 @@ def no_signal_score() -> CommunityScore:
         components={"reason": "no community signal observed"},
         evidence_urls=[],
     )
+
+
+CROSS_SOURCE_BONUS = 0.1
+
+
+def apply_cross_source_confirmation(score: CommunityScore) -> CommunityScore:
+    """双源印证（GitHub 直连 + Tavily 网页）加分（§9.3 cross_source_confirmation）。
+
+    返回新对象（原评分不可变）；components 显式更新，保持可解释。
+    """
+    components = dict(score.components)
+    components["cross_source_confirmation"] = CROSS_SOURCE_BONUS
+    return CommunityScore(
+        score=round(min(score.score + CROSS_SOURCE_BONUS, 1.0), 3),
+        components=components,
+        evidence_urls=list(score.evidence_urls),
+        method=score.method,
+    )

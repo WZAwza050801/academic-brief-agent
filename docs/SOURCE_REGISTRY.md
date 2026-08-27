@@ -13,7 +13,7 @@
 | OpenReview | A/B | 会议评审与讨论信号 | 未接入（Epic F3） |
 | 顶刊 RSS / 目录页 / 会议页 | B 直连 | 补漏、Early Access | 未接入 |
 | GitHub | 社区信号 | star/fork 速度、issue、作者关联可信度 | 未接入（Epic F2） |
-| Tavily | C 增强 | 实时网页、代码与社区信息发现 | 未接入 |
+| Tavily | C 增强 | 实时网页、代码与社区信息发现 | ✅ tavily-search.v1（key 已配，双源印证） |
 
 ## 适配器上线门槛（§5.2）
 
