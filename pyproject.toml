@@ -16,6 +16,7 @@ dependencies = [
     "jinja2>=3.1",
     "httpx>=0.28",
     "structlog>=24.4",
+    "pyyaml>=6.0.3",
 ]
 
 [dependency-groups]
@@ -26,6 +27,7 @@ dev = [
     "mypy>=1.13",
     "jsonschema>=4.23",
     "types-jsonschema>=4.26.0.20260518",
+    "types-pyyaml>=6.0.12.20260815",
 ]
 
 [build-system]

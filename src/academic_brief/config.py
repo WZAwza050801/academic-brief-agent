@@ -15,6 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = "0.1.0"
 TEMPLATE_VERSION = "daily-html.v0.1"
 MODEL_VERSION = "simulated-analyzer.v0"  # Phase 0 模拟分析器；Epic E1 换真实供应商
+PREFILTER_MODEL_VERSION = "rule-prefilter.v1"  # §10.1 第一阶段确定性预筛
 PROMPT_VERSION = "none.v0"  # Phase 0 无真实 prompt
 
 

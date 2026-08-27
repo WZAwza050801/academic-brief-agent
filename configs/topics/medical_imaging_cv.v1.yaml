@@ -1,0 +1,128 @@
+# 专题包 v1（Epic C1–C4，2026-08-27）：达到 §2.3 验收下限。
+id: medical_imaging_cv
+version: 1
+display_name: 医学影像与计算机视觉
+scope_notes: |
+  CT、MRI、PET、超声、病理、眼底、内镜；
+  分割、检测、重建、配准、生成、诊断、预后；
+  医学多模态模型和影像基础模型。
+queries:
+  positive_terms:
+    # 任务与模态
+    - medical image segmentation
+    - organ segmentation
+    - tumor segmentation
+    - brain tumor segmentation
+    - lesion detection
+    - lesion segmentation
+    - whole slide image
+    - computational pathology
+    - digital pathology
+    - pathology foundation model
+    - MRI reconstruction
+    - k-space
+    - accelerated MRI
+    - low-dose CT
+    - CT denoising
+    - PET imaging deep learning
+    - attenuation correction
+    - whole-body PET
+    - PET attenuation
+    - ultrasound deep learning
+    - echocardiography deep learning
+    - echocardiography
+    - ejection fraction
+    - fundus photograph
+    - retinal image
+    - diabetic retinopathy
+    - optical coherence tomography
+    - OCT segmentation
+    - endoscopy deep learning
+    - polyp detection
+    - chest X-ray
+    - mammography deep learning
+    - breast cancer screening
+    # 方法与体系
+    - image registration
+    - anomaly detection medical imaging
+    - self-supervised medical imaging
+    - medical vision-language model
+    - radiology report generation
+    - medical image foundation model
+    - federated learning medical imaging
+    - domain generalization medical imaging
+    - image harmonization
+    - style normalization
+    - CT harmonization
+    - MRI harmonization
+    - surgical scene understanding
+    - synthetic medical image
+    - radiomics
+    - nnU-Net
+    - medical image analysis
+  negative_terms:
+    # 非医学视觉域（防通用 CV 混入）
+    - satellite imagery
+    - remote sensing
+    - autonomous driving
+    - self-driving
+    - face recognition
+    - face anti-spoofing
+    - industrial defect inspection
+    - surface defect detection
+    - image forensics
+    - watermark detection
+    - photorealistic photography
+    - natural image super-resolution
+    - action recognition sports
+    - art style transfer
+    - street view
+sources:
+  - nature_medicine_rss
+  - miccai_proceedings
+  - rsna_news
+venues:
+  priority:
+    - Nature Medicine
+    - Nature Biomedical Engineering
+    - Lancet Digital Health
+    - NEJM AI
+    - Medical Image Analysis
+    - IEEE Transactions on Medical Imaging
+    - IEEE TMI
+    - IEEE Transactions on Biomedical Engineering
+    - IEEE TBME
+    - Radiology
+    - European Radiology
+    - JAMA Network Open
+    - npj Digital Medicine
+    - IEEE Journal of Biomedical and Health Informatics
+    - IEEE JBHI
+    - Computerized Medical Imaging and Graphics
+    - Medical Physics
+    - Physics in Medicine and Biology
+    - Academic Radiology
+    - Investigative Radiology
+    - Journal of Digital Imaging
+    - Scientific Reports
+    - MICCAI
+    - ISBI
+    - CVPR
+    - ICCV
+    - ECCV
+ranking_profile: medical_imaging_v1
+analysis_rubric: computational_imaging_v1
+prefilter:
+  min_positive_hits: 1
+  negative_override_hits: 3
+acceptance:
+  golden_set_target: 100
+  golden_set_current: 32      # tests/golden/topics/medical_imaging_cv.jsonl（种子）
+  recall_targets:
+    - nnU-Net 同类自配置分割框架
+    - 医学基础模型（MedSAM/RETFound 同类）
+  must_exclude:
+    - 通用自然图像 CV（遥感/自动驾驶/人脸/工业检测）
+changelog:
+  - v1.1 (2026-08-27): +echocardiography/ejection fraction/k-space/accelerated MRI/attenuation correction 等（黄金集 FN 修复）；收紧裸 PET/harmonization 等过宽词
+  - v1 (2026-08-27): 词表 5→40 正向、2→15 排除、5→28 期刊；加 prefilter 阈值

@@ -306,6 +306,27 @@ class DigestItem(Base):
     __table_args__ = (UniqueConstraint("digest_id", "work_id", name="ux_digest_items_pair"),)
 
 
+class WorkTopic(Base):
+    """多标签专题归属（migration 0004；§2.1 一篇可属多专题）。"""
+
+    __tablename__ = "work_topics"
+
+    work_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("works.id", ondelete="CASCADE"), primary_key=True
+    )
+    topic_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    score: Mapped[Decimal] = mapped_column(Numeric(5, 3))
+    matched_terms: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default="'[]'::jsonb")
+    assignment_source: Mapped[str] = mapped_column(
+        Text, primary_key=True, server_default="rule-prefilter"
+    )
+    pack_version: Mapped[int] = mapped_column(Integer)
+    model_version: Mapped[str] = mapped_column(Text)
+    assigned_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class SourceState(Base):
     """来源增量游标与健康（migration 0002；设计文档 §5.2/§14.4）。"""
 

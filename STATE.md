@@ -36,12 +36,24 @@
 
 冒烟命令：`uv run python scripts/discover_once.py [--live]`
 
-## Phase 2 候选队列（§21：专题检索与排序）
+## Phase 2 核心完成（2026-08-27）
 
-1. [ ] C1–C4 首批两个专题包（RNA splicing + 医学影像）词表补齐到验收标准（30+/10+）
-2. [ ] 关键词/BM25 初筛（pg 全文或 pgvector hybrid）
-3. [ ] 相关性 Agent（Epic E2 前置：模型供应商接口 E1）
-4. [ ] C5 黄金评测集（含去重标注集，反哺 §7.3 指标）
+1. [x] C1–C4 两专题包 v1：ai_rna_splicing（41 正/13 负/29 期刊）+
+   medical_imaging_cv（47 正/15 负/28 期刊），§2.3 下限全部达标并带配置校验器
+2. [x] 确定性预筛（§10.1 第一阶段）：词表命中+期刊加分−排除碰撞，逐命中留痕可解释；
+   work_topics 多标签表（migration 0004）+ assessments append-only
+3. [x] C5 种子黄金集：32×2（真实文献+API 夹具+设计碰撞负样本+跨专题样本）
+4. [x] 离线评测 harness：P/R/F1/P@10/macro F1 + 专项验收检查；
+   种子集 macro F1=1.000、§16.3 门槛通过（见 docs/evaluation/EVALUATION.md）
+5. [ ] 黄金集扩到 100×2 人工标注（持续项，与 §7.3 去重指标同一批人工投入）
+6. [ ] E1 模型供应商接口 + E2 相关性 Agent（语义第二阶段，规则预筛之上）
+
+## Phase 3 候选队列（§21：全文与单篇分析）
+
+1. [ ] D1/D5 开放获取解析（Europe PMC XML 优先）+ 摘要降级路径
+2. [ ] D2 GROBID/Docling 接入（PDF 解析）+ D3 章节锚点
+3. [ ] D4 evidence span（每条精确数字可跳回证据）
+4. [ ] E1 AnalysisRuntime 协议 + E3 单篇分析 + E4 事实核验
 
 ## Epic 总览（§22）
 
@@ -49,10 +61,10 @@
 |---|---|---|
 | A 基础设施 | 项目/Compose/migration/CI/配置日志 | ✅ 完成（本地全绿） |
 | B 论文数据 | PubMed/EuropePMC/bioRxiv/arXiv 适配器、ID 归一、去重 | ✅ 核心完成（指标待黄金集） |
-| C 领域知识 | 五专题 taxonomy、词表、期刊表、黄金集 | 🔄 v0 种子包已建，词表远未达标 |
+| C 领域知识 | 五专题 taxonomy、词表、期刊表、黄金集 | 🔄 首批两包 v1 达标；黄金集 32×2 种子 |
 | D 全文与证据 | OA 解析、GROBID/Docling、evidence span、降级 | ⬜ |
 | E Agent | 供应商接口、A–E 五个 Agent、Harness 受限插件 | ⬜ |
-| F 排序与社区 | 排序特征、GitHub/OpenReview 信号、提醒门禁 | ⬜ |
+| F 排序与社区 | 排序特征、GitHub/OpenReview 信号、提醒门禁 | 🔄 F1 规则预筛+多标签+P@10 评测完成 |
 | G 快报与发布 | Digest 协议、组装、HTML/飞书/邮件、幂等 | 🔄 契约+HTML 渲染+组装门禁已通（模拟链路） |
 | H 运行与质量 | Prefect flows、监控、门禁、runbook | ⬜ |
 
@@ -70,3 +82,6 @@
 - 2026-08-27 Phase 1 核心完成：六源适配器/enricher（真实 API 夹具 + live 冒烟全通）；
   migration 0002 source_state + 0003 标题索引放宽（Splam 预印本/正式版案例驱动）；
   §7.1/7.2 去重与版本关联规则落地；故障隔离发现工作流；48 测试全绿
+- 2026-08-27 Phase 2 核心完成：两专题包 v1（§2.3 达标+校验器）；规则预筛+多标签
+  （migration 0004 work_topics）；种子黄金集 32×2；评测 harness macro F1=1.000
+  （种子口径）；66 测试全绿

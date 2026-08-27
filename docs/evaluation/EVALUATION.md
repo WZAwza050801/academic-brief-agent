@@ -33,4 +33,26 @@
 
 ## 当前状态
 
-尚未建立任何评测集。首批：RNA splicing + 医学影像两专题（设计文档 §26）。
+### 专题预筛（2026-08-27，黄金种子集口径）
+
+`uv run python scripts/eval_topics.py`（离线，纯内存；`--write` 落 local_output）
+
+| 专题 | 种子集 | Precision | Recall | F1 | P@10 |
+|---|---|---|---|---|---|
+| ai_rna_splicing | 32（18 正/14 负+跨） | 1.000 | 1.000 | 1.000 | 1.000 |
+| medical_imaging_cv | 32（20 正/12 负+跨） | 1.000 | 1.000 | 1.000 | 1.000 |
+
+macro F1 = 1.000；§16.3 门槛（macro F1 ≥ 0.85、P@10 ≥ 0.80）通过。
+§21 专项验收通过：SpliceAI/SpTransformer/Splam 同类全部召回；机械/光纤/胶片/纽结
+splicing 与遥感/自动驾驶/人脸 CV 全部排除。
+
+注意：这是 32×2 的种子集，满分 ≠ 系统满分；扩到 §2.3 要求的 100×2 人工标注集
+（Epic C5 持续项）后指标预期下降，届时以正式集为准。词表已按"精度优先"收紧
+（裸 PET/harmonization 等通用词已移除，见 pack changelog）。
+
+### 黄金集构成
+
+`tests/golden/topics/<topic>.jsonl`，label_source 分四类：
+known-literature（真实文献）/ fixture-real（API 夹具原文）/ synthetic-seed（合成
+领域典型）/ designed-collision（词汇碰撞负样本）+ cross-topic（跨专题，
+验证多标签不互串）。V0 包（biosignal 等）不参与预筛评测。

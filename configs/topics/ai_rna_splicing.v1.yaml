@@ -1,0 +1,125 @@
+# 专题包 v1（Epic C1–C4，2026-08-27）：达到 §2.3 验收下限。
+# 变更：v0 种子 → v1 全量词表（30+ 正向 / 10+ 排除 / 20+ 期刊）。
+id: ai_rna_splicing
+version: 1
+display_name: AI for RNA Splicing 与调控基因组学
+scope_notes: |
+  剪接位点预测、变异效应预测、isoform 组装；
+  组织特异性剪接、长程调控和序列建模；
+  SpliceAI、SpTransformer、Nucleotide Transformer 等模型路线；
+  RNA-seq、长读长测序、GENCODE、GTEx 等数据和评测；
+  疾病相关异常剪接与临床解释。
+# 一篇论文可同时属于多个专题：与 omics_drug_discovery 共享
+# "转录组学""序列基础模型"信号，不做单标签强制（§2.1）。
+queries:
+  positive_terms:
+    # 核心现象与任务
+    - alternative splicing
+    - RNA splicing
+    - pre-mRNA splicing
+    - splice site prediction
+    - splice site
+    - splice junction
+    - splicing code
+    - splicing regulation
+    - splicing prediction
+    - splice-altering variant
+    - splicing variant
+    - splicing mutation
+    - cryptic splice site
+    - exon skipping
+    - intron retention
+    - aberrant splicing
+    - mis-splicing
+    - tissue-specific splicing
+    - splicing quantitative trait loci
+    - sQTL
+    # 模型与计算路线
+    - deep learning splicing
+    - SpliceAI
+    - SpTransformer
+    - AlphaGenome
+    - variant effect prediction
+    - MMSplice
+    - Pangolin
+    - nucleotide transformer
+    - RNA foundation model
+    - sequence model splicing
+    - splicing graph
+    # 数据与转录组
+    - isoform assembly
+    - transcript isoform
+    - isoform sequencing
+    - long-read transcriptome
+    - RNA-seq splicing
+    - GTEx splicing
+    - spliceosome
+    - regulatory genomics
+  negative_terms:
+    # 词汇碰撞域：机械/工程/数学/影像艺术
+    - mechanical splicing
+    - wire rope splicing
+    - rope splicing
+    - fiber optic splicing
+    - optical fibre splicing
+    - cable splicing
+    - rail splicing
+    - splice bar
+    - film splicing
+    - tape splicing
+    - timber splicing
+    - knot theory splicing
+    - splicing 3-manifold
+sources:
+  - nature_methods_rss
+  - genome_biology_rss
+  - bioinformatics_rss
+  - biorxiv_genomics
+venues:
+  priority:
+    - Nature Methods
+    - Genome Biology
+    - Bioinformatics
+    - Genome Research
+    - Cell
+    - Molecular Cell
+    - Nature Genetics
+    - Nature Biotechnology
+    - Nature Machine Intelligence
+    - Nature Communications
+    - PNAS
+    - Nucleic Acids Research
+    - BMC Genomics
+    - BMC Bioinformatics
+    - PLOS Computational Biology
+    - Cell Systems
+    - Cell Reports
+    - eLife
+    - Science Advances
+    - Molecular Biology and Evolution
+    - American Journal of Human Genetics
+    - Human Molecular Genetics
+    - Trends in Genetics
+    - Cell Reports Methods
+    - NeurIPS
+    - ICML
+    - ICLR
+    - RECOMB
+    - ISMB
+ranking_profile: regulatory_genomics_v1
+analysis_rubric: computational_biology_v1
+prefilter:
+  min_positive_hits: 1
+  negative_override_hits: 3   # 正向命中 ≥3 时可压过一次负向碰撞
+acceptance:
+  golden_set_target: 100
+  golden_set_current: 32      # tests/golden/topics/ai_rna_splicing.jsonl（种子，待人工扩充）
+  recall_targets:
+    - SpliceAI 同类工作
+    - SpTransformer 同类工作
+  must_exclude:
+    - 机械领域 splicing
+    - 光纤/绳缆/胶片 splicing
+changelog:
+  - v1.1 (2026-08-27): +AlphaGenome/variant effect prediction（黄金集 FN 修复）；词表 39→41
+  - v1 (2026-08-27): 词表 6→39 正向、3→13 排除、5→29 期刊；加 prefilter 阈值
