@@ -58,18 +58,14 @@ def build_s2_adapter():
     return SemanticScholarAdapter(RateLimitedTransport(min_interval=1.05, extra_headers=headers))
 
 
-def _get_tavily_adapter():
-    """惰性单例：TAVILY_API_KEY 存在才启用（§5.1C 结果只进 community_items）。"""
+def _get_search_pool():
+    """惰性单例：tavily → linkup → serpapi 有序后备池（§5.1C 配额韧性）。"""
     global _TAVILY, _TAVILY_LOADED
     if not _TAVILY_LOADED:
         _TAVILY_LOADED = True
-        import os
+        from ..sources.search_pool import build_search_pool_from_env
 
-        key = os.environ.get("TAVILY_API_KEY")
-        if key:
-            from ..sources.tavily import TavilyAdapter
-
-            _TAVILY = TavilyAdapter(key)
+        _TAVILY = build_search_pool_from_env()
     return _TAVILY if _TAVILY is not None else None
 
 
@@ -252,10 +248,10 @@ def run_alert_cycle(
 
             # 1b) Tavily 网页信号（env 门控；双源印证 §9.3）
             tavily_confirmed = False
-            tavily_adapter = _get_tavily_adapter()
-            if tavily_adapter is not None and obs is not None:
+            search_pool = _get_search_pool()
+            if search_pool is not None and obs is not None:
                 try:
-                    tavily_payloads = tavily_adapter.observe_for_title(work.title, observed_at=now)
+                    tavily_payloads = search_pool.observe_for_title(work.title, observed_at=now)
                 except Exception as exc:  # noqa: BLE001 - 增强源故障不阻塞主流程
                     log.warning("alert.tavily_failed", error=str(exc), run_id=run_id)
                     tavily_payloads = []
