@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# S2 本机防线：拒绝从本 clone 直推 main（含删除 main）。
+#
+# 背景（docs/review/ADVERSARIAL-REVIEW-2026-08-28.md §B）：本机缓存凭据可被任何
+# 进程用来直推 main，审查期间已发生一次越权直推（cd50783）。GitHub 免费版私有库
+# 无法启用服务端分支保护，故本仓库提供两层防线：
+#   1. 本钩子（进程发起 push 前拦截，本 clone 生效）；
+#   2. .github/workflows/main-guard.yml（直推到达远端后 Actions 必红，留审计痕迹）。
+#
+# 确需紧急直推（事故恢复）：ALLOW_MAIN_PUSH=1 git push ...
+set -uo pipefail
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    if [ "${ALLOW_MAIN_PUSH:-0}" != "1" ]; then
+      echo "pre-push: 拒绝直推 main（S2 防线）。" >&2
+      echo "  正常路径：feature 分支 → PR → CI 绿 → 合并。" >&2
+      echo "  事故恢复确需直推：ALLOW_MAIN_PUSH=1 git push ..." >&2
+      exit 1
+    fi
+    echo "pre-push: ALLOW_MAIN_PUSH=1，放行直推 main（请事后在 STATE.md 记录原因）。" >&2
+  fi
+done
+exit 0

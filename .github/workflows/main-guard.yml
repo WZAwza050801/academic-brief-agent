@@ -1,0 +1,31 @@
+name: main-merge-guard
+
+# S2（对抗性审查 2026-08-28 P0-2）：main 只能通过 PR + 绿 CI 进入。
+# GitHub 免费版私有库无法启用服务端分支保护（classic protection 与 rulesets
+# 均需 Pro/公开仓库）——本工作流是检测绊线：任何直推 main 的 commit 在
+# Actions 里必红并留下审计痕迹。转 Pro/公开后应改用真正的分支保护。
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Reject pushes to main that did not arrive via a merged PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          SHA="${{ github.sha }}"
+          PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --state merged --limit 30 \
+                --json number,mergeCommit \
+                --jq ".[] | select(.mergeCommit.oid == \"$SHA\") | .number" | head -1)
+          if [ -z "$PR" ]; then
+            echo "::error title=Direct push to main::commit $SHA did not arrive via a merged pull request. This repo requires PR review + green CI (S2, docs/review/ADVERSARIAL-REVIEW-2026-08-28.md). Revert it and re-land the change through a PR."
+            exit 1
+          fi
+          echo "OK: $SHA arrived via merged PR #$PR"

@@ -25,7 +25,10 @@
    完成记录（2026-08-28）：revert 已合并（起草器思路经 PR 评审回收，留待评测
    诚实化阶段；内容仍在 git 历史 cd50783）。服务端分支保护实测被付费墙挡住：
    GitHub 免费版私有库 classic branch-protection 与 rulesets 均 403（需 Pro 或
-   转公开）。可用替代防线（CI 直推绊线 + 本机 pre-push 钩子）随 S2b 落地；
+   转公开）。S2b 防线已落地（verified）：CI `main-merge-guard` 绊线（直推 main
+   的 SHA 若非经合并 PR 到达则 Actions 必红留痕）+ 本机 pre-push 钩子（实测
+   拒绝 `git push origin HEAD:main`，exit 1；启用 `scripts/install_git_hooks.sh`）；
+   runbook `docs/runbooks/branch-protection.md`。
    是否付费开 Pro / 转公开以启用服务端强制保护：留用户决策。
 3. [ ] S3 provenance 记真实分析器版本 + LLM 429/5xx 退避重试 + 数值核验扩全字段——P1
 4. [ ] S4 verify_claims 独立 DAG 步骤 + quality_gate 迁出 phase0_smoke 并扩充
