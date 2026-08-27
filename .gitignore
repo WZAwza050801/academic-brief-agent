@@ -31,3 +31,9 @@ htmlcov/
 
 # Phase 0 本地产物（dev_bootstrap / phase0_smoke 生成）
 /local_output/
+
+# 搁置区（shelved drafts，按新规矩重做前的参考；不入库）
+.shelf/
+
+# 本机 agent 工作目录
+.dsh-meow/
