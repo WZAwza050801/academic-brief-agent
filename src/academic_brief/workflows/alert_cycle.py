@@ -330,9 +330,7 @@ def run_alert_cycle(
                 # 来源记录的真实材料——进入核验/门禁的授权证据集（与 daily 一致）。
                 span_refs = [SpanRef(str(sp.id), sp.section, sp.content) for sp in spans]
                 abstract = (fresh.abstract or "").strip()
-                if abstract and not any(
-                    (s.section or "").lower() == "abstract" for s in span_refs
-                ):
+                if abstract and not any((s.section or "").lower() == "abstract" for s in span_refs):
                     span_refs.append(SpanRef("abstract-synthetic", "Abstract", abstract))
                 try:
                     brief = selection.analyze(meta, span_refs)
@@ -348,7 +346,9 @@ def run_alert_cycle(
                 if not verdict.ok:
                     report.gate_rejected.append(
                         f"{work_id_str}: numeric claim unverifiable: "
-                        + "; ".join(f"{v.number!r} in {v.evidence_ref}" for v in verdict.violations[:3])
+                        + "; ".join(
+                            f"{v.number!r} in {v.evidence_ref}" for v in verdict.violations[:3]
+                        )
                     )
                     continue
 
