@@ -15,7 +15,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
 from academic_brief.config import load_settings
-from academic_brief.models import Digest, DeliveryAttempt
+from academic_brief.models import DeliveryAttempt, Digest
 from academic_brief.normalization.ingest import ingest_raw
 from academic_brief.sources.base import StaticTransport
 from academic_brief.workflows.fulltext_pipeline import run_fulltext_pipeline
@@ -40,9 +40,18 @@ def clean_db(db_ready):
     engine = create_engine(load_settings().db_url)
     with engine.begin() as conn:
         for table in (
-            "delivery_attempts", "digest_items", "digests", "community_items", "assessments",
-            "evidence_spans", "fulltext_assets", "source_records", "work_versions", "works",
-            "source_state", "work_topics",
+            "delivery_attempts",
+            "digest_items",
+            "digests",
+            "community_items",
+            "assessments",
+            "evidence_spans",
+            "fulltext_assets",
+            "source_records",
+            "work_versions",
+            "works",
+            "source_state",
+            "work_topics",
         ):
             conn.execute(text(f"DELETE FROM {table}"))
 
@@ -50,33 +59,57 @@ def clean_db(db_ready):
 def _seed_week(factory):
     """三篇同主题论文（两篇共享 splice site prediction → 趋势）+ 一篇异主题。"""
     rows = [
-        ("pubmed", "36203144",
-         {"pmid": "36203144", "pmcid": "PMC9535948", "doi": "10.1186/s12859-022-04971-w",
-          "title": "EnsembleSplice: ensemble deep learning model for splice site prediction",
-          "abstract": "Ensemble approach for splice site prediction with high accuracy on HS3D.",
-          "authors": [{"display_name": "Bilal Ahmed"}],
-          "venue": {"name": "BMC Bioinformatics"},
-          "dates": {"published_online_at": "2022-10-06"}}),
-        ("pubmed", "37546880",
-         {"pmid": "37546880", "doi": "10.1101/2023.07.27.550754",
-          "title": "Splam: a deep-learning-based splice site predictor",
-          "abstract": "Splam improves splice site prediction for spliced alignments.",
-          "authors": [{"display_name": "Kuan-Hao Chao"}],
-          "dates": {"published_online_at": "2023-07-29"}}),
-        ("pubmed", "41606153",
-         {"pmid": "41606153", "doi": "10.1038/s41586-025-10014-0",
-          "title": "AlphaGenome: regulatory variant effect prediction across modalities",
-          "abstract": "A unified model predicts variant effects including splicing.",
-          "authors": [{"display_name": "Avanti Shrikumar"}],
-          "venue": {"name": "Nature"},
-          "dates": {"published_online_at": "2026-01-28"}}),
-        ("arxiv", "2601.55555v1",
-         {"arxiv_id": "2601.55555v1",
-          "title": "A medical image segmentation study with nnU-Net",
-          "abstract": "We segment tumors on MRI with self-configuring networks.",
-          "authors": [{"display_name": "Iris Kim"}],
-          "dates": {"preprint_date": "2026-08-20"},
-          "is_preprint": True}),
+        (
+            "pubmed",
+            "36203144",
+            {
+                "pmid": "36203144",
+                "pmcid": "PMC9535948",
+                "doi": "10.1186/s12859-022-04971-w",
+                "title": "EnsembleSplice: ensemble deep learning model for splice site prediction",
+                "abstract": "Ensemble approach for splice site prediction with high accuracy on HS3D.",
+                "authors": [{"display_name": "Bilal Ahmed"}],
+                "venue": {"name": "BMC Bioinformatics"},
+                "dates": {"published_online_at": "2022-10-06"},
+            },
+        ),
+        (
+            "pubmed",
+            "37546880",
+            {
+                "pmid": "37546880",
+                "doi": "10.1101/2023.07.27.550754",
+                "title": "Splam: a deep-learning-based splice site predictor",
+                "abstract": "Splam improves splice site prediction for spliced alignments.",
+                "authors": [{"display_name": "Kuan-Hao Chao"}],
+                "dates": {"published_online_at": "2023-07-29"},
+            },
+        ),
+        (
+            "pubmed",
+            "41606153",
+            {
+                "pmid": "41606153",
+                "doi": "10.1038/s41586-025-10014-0",
+                "title": "AlphaGenome: regulatory variant effect prediction across modalities",
+                "abstract": "A unified model predicts variant effects including splicing.",
+                "authors": [{"display_name": "Avanti Shrikumar"}],
+                "venue": {"name": "Nature"},
+                "dates": {"published_online_at": "2026-01-28"},
+            },
+        ),
+        (
+            "arxiv",
+            "2601.55555v1",
+            {
+                "arxiv_id": "2601.55555v1",
+                "title": "A medical image segmentation study with nnU-Net",
+                "abstract": "We segment tumors on MRI with self-configuring networks.",
+                "authors": [{"display_name": "Iris Kim"}],
+                "dates": {"preprint_date": "2026-08-20"},
+                "is_preprint": True,
+            },
+        ),
     ]
     with factory() as s:
         for source, ext, payload in rows:
@@ -90,7 +123,9 @@ def test_weekly_end_to_end_with_pdf(clean_db):
     _seed_week(factory)
     run_fulltext_pipeline(
         factory,
-        StaticTransport({"fullTextXML": (FIX / "fulltext" / "epmc_fulltext_pmc9535948.xml").read_text()}),
+        StaticTransport(
+            {"fullTextXML": (FIX / "fulltext" / "epmc_fulltext_pmc9535948.xml").read_text()}
+        ),
         "t@example.org",
         run_id=str(uuid.uuid4()),
     )
@@ -109,7 +144,9 @@ def test_weekly_end_to_end_with_pdf(clean_db):
         assert len(digests) == 1
         payload = digests[0].payload
         # 趋势不是日报拼接：topic_sections 带共现 trend_note 且引用多篇
-        splicing = next(sec for sec in payload["topic_sections"] if sec["topic_id"] == "ai_rna_splicing")
+        splicing = next(
+            sec for sec in payload["topic_sections"] if sec["topic_id"] == "ai_rna_splicing"
+        )
         assert splicing["trend_note"] and "共现趋势" in splicing["trend_note"]
         assert "EnsembleSplice" in splicing["trend_note"] and "Splam" in splicing["trend_note"]
         attempts = {a.channel: a for a in s.execute(select(DeliveryAttempt)).scalars().all()}
@@ -130,7 +167,10 @@ def test_weekly_end_to_end_with_pdf(clean_db):
     r2 = run_weekly(factory, settings, run_id=str(uuid.uuid4()), now=now)
     assert r2.skipped_rerun and r2.pdf_path is None
     with factory() as s:
-        assert len(s.execute(select(Digest).where(Digest.digest_type == "weekly")).scalars().all()) == 1
+        assert (
+            len(s.execute(select(Digest).where(Digest.digest_type == "weekly")).scalars().all())
+            == 1
+        )
 
 
 def test_weekly_degrades_to_index_when_no_trends(clean_db):
@@ -139,13 +179,17 @@ def test_weekly_degrades_to_index_when_no_trends(clean_db):
     settings = load_settings()
     with factory() as s:
         ingest_raw(
-            s, "arxiv", "2601.77777v1",
-            {"arxiv_id": "2601.77777v1",
-             "title": "A lone medical image registration study",
-             "abstract": "Deformable registration of longitudinal brain MRI with learning.",
-             "authors": [{"display_name": "Solo Author"}],
-             "dates": {"preprint_date": "2026-08-25"},
-             "is_preprint": True},
+            s,
+            "arxiv",
+            "2601.77777v1",
+            {
+                "arxiv_id": "2601.77777v1",
+                "title": "A lone medical image registration study",
+                "abstract": "Deformable registration of longitudinal brain MRI with learning.",
+                "authors": [{"display_name": "Solo Author"}],
+                "dates": {"preprint_date": "2026-08-25"},
+                "is_preprint": True,
+            },
             parser_version="test.v0",
         )
         s.commit()

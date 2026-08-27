@@ -1,24 +1,42 @@
 """周度趋势检测（Phase 6）：共现硬门槛、词表锚定、执行摘要。"""
+
 from __future__ import annotations
 
-from academic_brief.ranking.prefilter import TopicPack, PrefilterConfig
-from academic_brief.ranking.trends import PaperLite, detect_trends, executive_summary, MIN_PAPERS_PER_TREND
+from academic_brief.ranking.prefilter import PrefilterConfig, TopicPack
+from academic_brief.ranking.trends import (
+    MIN_PAPERS_PER_TREND,
+    PaperLite,
+    detect_trends,
+    executive_summary,
+)
 
 
 def pack() -> TopicPack:
     return TopicPack(
-        id="ai_rna_splicing", version=1, display_name="T",
-        positive_terms=["splice site prediction", "deep learning", "alternative splicing", "transformer"],
+        id="ai_rna_splicing",
+        version=1,
+        display_name="T",
+        positive_terms=[
+            "splice site prediction",
+            "deep learning",
+            "alternative splicing",
+            "transformer",
+        ],
         negative_terms=["mechanical splicing"],
-        venues=["Bioinformatics"], prefilter=PrefilterConfig(),
+        venues=["Bioinformatics"],
+        prefilter=PrefilterConfig(),
     )
 
 
 def papers() -> list[PaperLite]:
     return [
-        PaperLite("w1", "Splam: splice site prediction with deep learning", "CNN method", "abstract"),
+        PaperLite(
+            "w1", "Splam: splice site prediction with deep learning", "CNN method", "abstract"
+        ),
         PaperLite("w2", "EnsembleSplice: splice site prediction ensembles", "LSTM method", None),
-        PaperLite("w3", "AlphaGenome: alternative splicing regulation", "transformer method", "abstract"),
+        PaperLite(
+            "w3", "AlphaGenome: alternative splicing regulation", "transformer method", "abstract"
+        ),
     ]
 
 
@@ -46,8 +64,12 @@ def test_no_trend_with_single_paper():
 
 def test_max_trends_capped():
     many = [
-        PaperLite(f"w{i}", f"paper {i} on splice site prediction and alternative splicing and deep learning benchmark",
-                  "m", "a")
+        PaperLite(
+            f"w{i}",
+            f"paper {i} on splice site prediction and alternative splicing and deep learning benchmark",
+            "m",
+            "a",
+        )
         for i in range(10)
     ]
     trends = detect_trends(pack(), many)

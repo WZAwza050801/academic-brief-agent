@@ -17,6 +17,7 @@ def _redirect_output(tmp_path_factory):
     yield
     os.environ.pop("BRIEF_OUTPUT_DIR", None)
 
+
 TABLES = (
     "delivery_attempts",
     "digest_items",

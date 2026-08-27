@@ -1,4 +1,5 @@
 """邮件渠道（G5）：消息构造、fake 发送、失败记录。"""
+
 from __future__ import annotations
 
 from academic_brief.delivery.email import EmailChannel
@@ -23,7 +24,6 @@ def test_send_ok_with_fake():
 
     def fake(msg):
         sent.append(msg)
-        return None
 
     ch = EmailChannel("smtp://u:p@smtp.test:587", "brief@x", "boss@y", send_func=fake)
     r = ch.send_weekly(_digest(), "https://example.com/weekly.html")
