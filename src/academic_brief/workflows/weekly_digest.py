@@ -41,7 +41,7 @@ from ..ranking.prefilter import load_packs
 from ..ranking.trends import PaperLite, Trend, detect_trends, executive_summary
 from ..rendering.html import HtmlRenderer
 from ..schemas.validation import validate_content
-from .phase0_smoke import quality_gate
+from ..verification.quality_gate import quality_gate
 
 log = structlog.get_logger("weekly")
 

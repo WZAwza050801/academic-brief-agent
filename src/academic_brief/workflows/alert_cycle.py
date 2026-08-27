@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
@@ -35,7 +36,8 @@ from ..ranking.community import CommunityScore, no_signal_score, score_github
 from ..rendering.html import HtmlRenderer
 from ..schemas.validation import validate_content
 from ..sources.github_signals import GithubSignalAdapter
-from ..workflows.phase0_smoke import quality_gate
+from ..verification.quality_gate import quality_gate
+from ..verification.verify_claims import verify_claims
 
 log = structlog.get_logger("alert_cycle")
 
@@ -121,6 +123,7 @@ def _build_alert_digest(
     decision,
     community: CommunityScore,
     settings: Settings,
+    span_ids: Collection[str] | None = None,
 ) -> dict:
     """§12.4 提醒结构：标题/一句话/触发原因/状态置信/关键点/链接。"""
     window_from = now - timedelta(hours=24)
@@ -153,7 +156,9 @@ def _build_alert_digest(
         ),
     }
     validate_content("digest", digest)
-    quality_gate(digest)
+    quality_gate(
+        digest, evidence_span_ids={str(work.id): span_ids} if span_ids is not None else None
+    )
     assert decision.title_word not in ("突破", "颠覆")
     return digest
 
@@ -321,12 +326,30 @@ def run_alert_cycle(
                     canonical_doi=fresh.canonical_doi,
                     topics=list(topics),
                 )
+                # 分析器以 meta.abstract 兜底（无 Abstract span 行时），摘要本身是
+                # 来源记录的真实材料——进入核验/门禁的授权证据集（与 daily 一致）。
+                span_refs = [SpanRef(str(sp.id), sp.section, sp.content) for sp in spans]
+                abstract = (fresh.abstract or "").strip()
+                if abstract and not any(
+                    (s.section or "").lower() == "abstract" for s in span_refs
+                ):
+                    span_refs.append(SpanRef("abstract-synthetic", "Abstract", abstract))
                 try:
-                    brief = selection.analyze(
-                        meta, [SpanRef(str(sp.id), sp.section, sp.content) for sp in spans]
-                    )
+                    brief = selection.analyze(meta, span_refs)
                 except AnalysisError as exc:
                     report.gate_rejected.append(f"{work_id_str}: {exc}")
+                    continue
+
+                # verify_claims 独立 DAG 步骤（§14.2；审查 P1-3：alert 链原先零核验）
+                span_ids = {s.span_id for s in span_refs}
+                verdict = verify_claims(
+                    {work_id_str: brief}, {work_id_str: {s.span_id: s.content for s in span_refs}}
+                )[0]
+                if not verdict.ok:
+                    report.gate_rejected.append(
+                        f"{work_id_str}: numeric claim unverifiable: "
+                        + "; ".join(f"{v.number!r} in {v.evidence_ref}" for v in verdict.violations[:3])
+                    )
                     continue
 
                 from ..verification.alert_gate import major_alert_gate
@@ -347,7 +370,7 @@ def run_alert_cycle(
                 # 3) 构建 + 发布（HTML 先行，§15.2）
                 digest_id = str(uuid.uuid4())
                 digest_payload = _build_alert_digest(
-                    digest_id, now, fresh, brief, decision, community, s
+                    digest_id, now, fresh, brief, decision, community, s, span_ids=span_ids
                 )
                 digest_row = Digest(
                     id=uuid.UUID(digest_id),

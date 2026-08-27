@@ -23,6 +23,7 @@ from ..models import DeliveryAttempt, Digest, DigestItem, Work, make_idempotency
 from ..normalization.ingest import ingest_raw
 from ..rendering.html import HtmlRenderer
 from ..schemas.validation import validate_content
+from ..verification.quality_gate import quality_gate
 
 log = structlog.get_logger("phase0")
 
@@ -116,19 +117,8 @@ def assemble_digest(briefs: list[tuple[Work, dict, str]], settings: Settings, ru
     return digest
 
 
-def quality_gate(digest: dict) -> None:
-    """发布硬门禁子集（§13.1）：契约通过 + 每条 item 的 brief 已过契约 + 幂等可建键。"""
-    problems: list[str] = []
-    for item in digest["items"]:
-        brief = item["paper_brief"]
-        try:
-            validate_content("paper-brief", brief)
-        except Exception as exc:  # noqa: BLE001 - 门禁收集所有问题后统一拒绝
-            problems.append(str(exc))
-        if item.get("tier") not in ("featured", "topic", "scan"):
-            problems.append(f"invalid tier: {item.get('tier')}")
-    if problems:
-        raise RuntimeError(f"quality gate rejected: {problems}")
+# 发布硬门禁 quality_gate 已迁至 verification/quality_gate.py（审查 P1-4：
+# 生产门禁不住在 Phase 0 冒烟模块），由上方 import 供本流水线使用。
 
 
 def run_phase0(

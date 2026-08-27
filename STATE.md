@@ -46,8 +46,25 @@
    顺手修：`test_daily_closes_on_publish_and_feishu_retry_later` 时间依赖 flakes
    （now+3h 跨 UTC 午夜导致幂等键轮换假失败，21:00–24:00 UTC 窗口必触发）→
    固定时刻。
-4. [ ] S4 verify_claims 独立 DAG 步骤 + quality_gate 迁出 phase0_smoke 并扩充
+4. [x] S4 verify_claims 独立 DAG 步骤 + quality_gate 迁出 phase0_smoke 并扩充
    （密钥扫描/evidence_ref 可解析/禁词）——P1
+   完成记录（2026-08-28）：① 门禁迁至 `verification/quality_gate.py`（daily/
+   alert/weekly/phase0 四处调用点改 import，phase0_smoke 不再定义门禁——
+   审查 P1-4 结构错位）。② 扩充 §13.1 三条：密钥/凭据/私钥/飞书 webhook
+   URL + 系统提示词残留特征串扫全部文本；内部绝对路径只扫系统书写字段
+   （论文原文可合法引用 `/home/` 示例）；禁词（§10.3 BANNED_WORDS）扫系统
+   书写字段（auto_generated_notice/situation_summary/trend_note/
+   reason_selected；major_alert 摘要嵌入论文首句属引用不扫；论文 title
+   与证据切片不适用——只约束自己的措辞）。③ evidence_ref 可解析性：
+   提供 work→授权 span 集映射时逐条核验（缺 work 视为空集，None 跳过）。
+   ④ `verification/verify_claims.py` 独立 DAG 步骤（§14.2）：daily 与 alert
+   双链路在 analyze 后调用（rule 路径空真也执行，防 drift——审查 P1-3），
+   违规按 §13.2 移除该篇。⑤ 实证发现并修复：分析器以 meta.abstract 兜底
+   生成叙事字段，但摘要不进核验证据集会被误判不可核验 → daily/alert 统一
+   在无 Abstract span 行时合成 `abstract-synthetic` 授权段（摘要本身是
+   来源记录的真实材料）。
+   验收（verified）：单测新增 gate 12 条（密钥×5/路径/禁词×3/可解析×4）
+   + verify_claims 6 条；alert/daily 双链路集成测试全过；182 测试全绿。
 5. [ ] S5 飞书发送改 intent→send→commit 三段式——P1
 6. [ ] 评测诚实化：AI 起草→人工裁决→黄金集只收 human-verified→正式 P/R/F1/P@10
 7. [ ] 三包 v0→v1（原路径；S1 完成后才可信）
