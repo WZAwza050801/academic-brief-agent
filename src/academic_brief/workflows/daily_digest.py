@@ -18,8 +18,9 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from ..agents.factory import get_analyzer
 from ..agents.rule_analyzer import MODEL_VERSION as ANALYZER_VERSION
-from ..agents.rule_analyzer import AnalysisError, SpanRef, WorkMeta, analyze_paper
+from ..agents.rule_analyzer import AnalysisError, SpanRef, WorkMeta
 from ..config import Settings, load_settings
 from ..delivery.feishu import FeishuChannel, Poster, webhook_fingerprint
 from ..models import DeliveryAttempt, Digest, DigestItem, EvidenceSpan, Work, WorkTopic
@@ -253,7 +254,8 @@ def run_daily_digest(
         for work, score in candidates:
             try:
                 meta, spans, _ = _load_meta(session, work)
-                brief = analyze_paper(meta, spans)
+                _analyze, _v = get_analyzer()
+                brief = _analyze(meta, spans)
             except AnalysisError as exc:
                 result.dropped_works.append(str(work.id))
                 log.warning(

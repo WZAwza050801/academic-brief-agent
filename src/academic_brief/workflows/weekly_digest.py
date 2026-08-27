@@ -24,8 +24,9 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from ..agents.factory import get_analyzer
 from ..agents.rule_analyzer import MODEL_VERSION as ANALYZER_VERSION
-from ..agents.rule_analyzer import AnalysisError, SpanRef, WorkMeta, analyze_paper
+from ..agents.rule_analyzer import AnalysisError, SpanRef, WorkMeta
 from ..config import Settings, load_settings
 from ..delivery.email import EmailChannel
 from ..models import (
@@ -144,7 +145,8 @@ def _analyze_all(session_factory: sessionmaker[Session], works: list[Work]) -> d
                 topics=list(topics),
             )
             try:
-                briefs[str(work.id)] = analyze_paper(
+                _analyze, _v = get_analyzer()
+                briefs[str(work.id)] = _analyze(
                     meta, [SpanRef(str(s.id), s.section, s.content) for s in spans]
                 )
             except AnalysisError:

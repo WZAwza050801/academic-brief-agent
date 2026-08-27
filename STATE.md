@@ -71,7 +71,7 @@
 | B 论文数据 | PubMed/EuropePMC/bioRxiv/arXiv 适配器、ID 归一、去重 | ✅ 核心完成（指标待黄金集） |
 | C 领域知识 | 五专题 taxonomy、词表、期刊表、黄金集 | 🔄 首批两包 v1 达标；黄金集 32×2 种子 |
 | D 全文与证据 | OA 解析、GROBID/Docling、evidence span、降级 | ⬜ |
-| E Agent | 供应商接口、A–E 五个 Agent、Harness 受限插件 | ⬜ |
+| E Agent | 供应商接口、A–E 五个 Agent、Harness 受限插件 | 🔄 E1/E3 LLM 分析器 + E4-lite 数值核验完成 |
 | F 排序与社区 | 排序特征、GitHub/OpenReview 信号、提醒门禁 | ✅ F1/F2/F4/F5 完成（OpenReview 属 F3 后续） |
 | G 快报与发布 | Digest 协议、组装、HTML/飞书/邮件、幂等 | ✅ 全渠道闭环（日报/提醒/周报/HTML/PDF/飞书/邮件） |
 | H 运行与质量 | Prefect flows、监控、门禁、runbook | 🔄 H1 调度完成（flow+launchd+runbook） |
