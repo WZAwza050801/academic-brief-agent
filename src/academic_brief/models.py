@@ -46,7 +46,9 @@ ASSESSMENT_TYPE = (
 DIGEST_TYPE = ("daily", "weekly", "major_alert")
 TIER = ("featured", "topic", "scan")
 CHANNEL = ("feishu", "html", "email", "pdf")
-DELIVERY_STATUS = ("pending", "sent", "failed", "skipped")
+# sending = 发送意图已提交、结果未知（S5 三段式 intent→send→commit 的中间态；
+# 崩溃残留行永久保留 sending 供人工裁决——宁可漏发不重发，§13.1）
+DELIVERY_STATUS = ("pending", "sending", "sent", "failed", "skipped")
 DIGEST_STATUS = ("assembling", "gated", "published", "degraded", "cancelled")
 VERSION_RELATION = ("preprint_of", "version_of", "duplicate_of")
 CONFIDENCE = ("high", "medium", "low")

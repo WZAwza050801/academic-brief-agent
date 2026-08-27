@@ -65,7 +65,25 @@
    来源记录的真实材料）。
    验收（verified）：单测新增 gate 12 条（密钥×5/路径/禁词×3/可解析×4）
    + verify_claims 6 条；alert/daily 双链路集成测试全过；182 测试全绿。
-5. [ ] S5 飞书发送改 intent→send→commit 三段式——P1
+5. [x] S5 飞书发送改 intent→send→commit 三段式——P1
+   完成记录（2026-08-28）：① migration 0005 给 delivery_status 前向加
+   `sending` 枚举值（dev 库已应用并验证；PG 无法删枚举值，downgrade 为
+   显式 no-op + 补偿策略见 migration docstring）。② daily 新发路径重构：
+   digest/items/html 审计与飞书 `sending` 意图行同事务提交 → 事务外发送 →
+   回写 sent/failed（失败标 degraded 待补发）。③ daily 补发路径（html 已发、
+   飞书 failed/skipped）同样三段式；重跑遇 `sending` 崩溃残留 → 绝不自动
+   重发（§13.1 无重复发送），行永久保留 + digest 标 degraded 待人工补发。
+   ④ alert 链路同样三段式；同日重跑先被 alert 门禁 24h 同工作去重拦下
+   （digest_items 已提交），飞书块的残留分支是防御性后备。
+   语义取舍（记录在案）：外部副作用无法与 DB 写原子化，三段式 = 至多一次
+   （宁可漏发不重发）；intent 提交后、发送前崩溃的窗口同样不重发，
+   由人工补发兜底。
+   验收（verified）：崩溃注入测试 `tests/integration/test_delivery_three_phase.py`
+   ——KillAfterSendPoster 在"消息已上网"后抛 SystemExit（穿透 except
+   Exception，等价 kill -9）：send 后崩溃 → DB 停留 sending；重跑零重发
+   （poster 零调用）、行永久 sending、digest degraded；IntentSnapshotPoster
+   在发送瞬间查库证明意图行已提交（三段式第一段）；failed→重试路径同三段式。
+   186 测试全绿；ruff（含 format --check）/mypy 绿。
 6. [ ] 评测诚实化：AI 起草→人工裁决→黄金集只收 human-verified→正式 P/R/F1/P@10
 7. [ ] 三包 v0→v1（原路径；S1 完成后才可信）
 8. [ ] H2 来源健康监控 + 带监控的 30 天试运行（回答"发现层为何为 0"）

@@ -412,9 +412,10 @@ def run_alert_cycle(
                 else None
             )
 
-            # 4) 飞书提醒（每 work 独立幂等键）
+            # 4) 飞书提醒（每 work 独立幂等键；S5 三段式 intent→send→commit）
             if webhook_url:
                 key = f"alert+{short}+{now.date().isoformat()}+feishu+{webhook_fingerprint(webhook_url)}+{s.provenance['template_version']}"
+                # intent：发送前先提交 sending 意图行
                 with session_factory() as session:
                     existing = session.execute(
                         select(DeliveryAttempt).where(DeliveryAttempt.idempotency_key == key)
@@ -422,12 +423,18 @@ def run_alert_cycle(
                     if existing is not None and existing.status == "sent":
                         report.gate_rejected.append(f"{work_id_str}: 已提醒（幂等键命中）")
                         continue
-                    fr = FeishuChannel(webhook_url, poster=poster).send_daily_alert(
-                        digest_payload, published_url
-                    )
-                    report.feishu = "sent" if fr.ok else "failed"
-                    if fr.ok:
-                        report.alerts_sent += 1
+                    if existing is not None and existing.status == "sending":
+                        # 崩溃残留：发送结果未知。绝不自动重发（§13.1 无重复
+                        # 发送），永久保留 sending 供人工裁决（§13.2 待补发）。
+                        existing.error = (
+                            "send outcome unknown after crash (intent committed, no outcome) "
+                            "— manual resend required"
+                        )
+                        report.gate_rejected.append(
+                            f"{work_id_str}: 发送结果未知（崩溃残留）——不自动重发，待人工补发"
+                        )
+                        session.commit()
+                        continue
                     if existing is None:
                         session.add(
                             DeliveryAttempt(
@@ -435,17 +442,30 @@ def run_alert_cycle(
                                 channel="feishu",
                                 destination=webhook_fingerprint(webhook_url),
                                 idempotency_key=key,
-                                status="sent" if fr.ok else "failed",
-                                provider_response_id=fr.provider_response_id,
-                                error=fr.error,
+                                status="sending",
                                 published_url=published_url or str(html_path),
                                 attempted_at=now,
                             )
                         )
                     else:
-                        existing.status = "sent" if fr.ok else "failed"
-                        existing.error = fr.error
+                        existing.status = "sending"
                         existing.retry_count = (existing.retry_count or 0) + 1
+                    session.commit()
+                # send：事务外发送（崩溃时 DB 已有 sending 意图行，重跑不重发）
+                fr = FeishuChannel(webhook_url, poster=poster).send_daily_alert(
+                    digest_payload, published_url
+                )
+                report.feishu = "sent" if fr.ok else "failed"
+                if fr.ok:
+                    report.alerts_sent += 1
+                # commit：回写结果
+                with session_factory() as session:
+                    row = session.execute(
+                        select(DeliveryAttempt).where(DeliveryAttempt.idempotency_key == key)
+                    ).scalar_one()
+                    row.status = "sent" if fr.ok else "failed"
+                    row.provider_response_id = fr.provider_response_id
+                    row.error = fr.error
                     session.commit()
                 log.info(
                     "alert.sent",

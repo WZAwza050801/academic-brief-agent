@@ -1,7 +1,10 @@
 """每日快报工作流（Epic G2/G3/G4/G6，设计文档 §14.2、§21 Phase 4）。
 
 select_last_window → exclude_already_reported → analyze（单篇失败不阻塞）
-→ assemble → quality_gate → publish_html → send_feishu → 审计落库。
+→ verify_claims → assemble → quality_gate → publish_html → 飞书三段式发送
+（intent→send→commit，S5：发送前提交 sending 意图行，send 后回写结果；
+崩溃残留的 sending 行 = 结果未知，绝不自动重发——§13.1 无重复发送硬门禁，
+标记 degraded 待人工补发 §13.2）。
 
 幂等（§13.1 无重复发送 / §17.3 幂等键重试）：
   渠道键 = daily+{date}+{channel}+{destination}+{template_version}（含日期，
@@ -206,6 +209,25 @@ def run_daily_digest(
             html_path=html_attempt.published_url,
             published_url=html_attempt.published_url if s.public_base_url else None,
         )
+        # S5 崩溃残留：sending = 意图已提交但结果未知。绝不自动重发
+        # （§13.1 无重复发送硬门禁），标记 degraded 待人工补发（§13.2）。
+        if feishu_attempt is not None and feishu_attempt.status == "sending":
+            with session_factory() as session:
+                row = session.execute(
+                    select(DeliveryAttempt).where(DeliveryAttempt.idempotency_key == keys["feishu"])
+                ).scalar_one()
+                row.error = (
+                    "send outcome unknown after crash (intent committed, no outcome) "
+                    "— manual resend required"
+                )
+                digest_residue = session.get(Digest, row.digest_id)
+                if digest_residue is not None:
+                    digest_residue.status = "degraded"
+                session.commit()
+            result.feishu = "skipped"
+            result.skipped_rerun = True
+            log.error("daily_digest.feishu_crash_residue", date=date_key, run_id=run_id)
+            return result
         if (feishu_attempt is not None and feishu_attempt.status == "sent") or not webhook_url:
             result.feishu = (
                 "sent" if (feishu_attempt and feishu_attempt.status == "sent") else "skipped"
@@ -213,16 +235,34 @@ def run_daily_digest(
             result.skipped_rerun = True
             log.info("daily_digest.rerun_skip", date=date_key, run_id=run_id)
             return result
-        # 飞书此前失败/未配置 → 用已发布 digest 重试发送，不新建期
+        # 飞书此前失败/未配置 → 用已发布 digest 补发（S5 三段式 intent→send→commit）
         with session_factory() as session:
             digest_row = session.get(Digest, html_attempt.digest_id)
         if digest_row is None:  # pragma: no cover
             result.skipped_rerun = True
             return result
+        # intent：先提交 sending 意图行
+        with session_factory() as session:
+            _upsert_attempt(
+                session,
+                keys["feishu"],
+                digest_id=digest_row.id,
+                channel="feishu",
+                destination=webhook_fingerprint(webhook_url),
+                status="sending",
+                attempted_at=now,
+            )
+            row = session.execute(
+                select(DeliveryAttempt).where(DeliveryAttempt.idempotency_key == keys["feishu"])
+            ).scalar_one()
+            row.retry_count = (row.retry_count or 0) + 1
+            session.commit()
+        # send：事务外发送（崩溃时 DB 已有 sending 意图行，重跑不重发）
         retry = FeishuChannel(webhook_url, poster=poster).send_daily(
             digest_row.payload, result.published_url
         )
         result.feishu = "sent" if retry.ok else "failed"
+        # commit：回写结果
         with session_factory() as session:
             _upsert_attempt(
                 session,
@@ -235,11 +275,10 @@ def run_daily_digest(
                 error=retry.error,
                 attempted_at=now,
             )
-            # 同键旧行（如换了 webhook 前的记录）不动；同键则就地更新已由 upsert 处理
-            row = session.execute(
-                select(DeliveryAttempt).where(DeliveryAttempt.idempotency_key == keys["feishu"])
-            ).scalar_one()
-            row.retry_count = (row.retry_count or 0) + 1
+            if not retry.ok:
+                d = session.get(Digest, digest_row.id)
+                if d is not None:
+                    d.status = "degraded"  # §13.2：记录待补发
             session.commit()
         log.info("daily_digest.feishu_retry", date=date_key, ok=retry.ok, run_id=run_id)
         return result
@@ -313,7 +352,7 @@ def run_daily_digest(
     if s.public_base_url:
         result.published_url = f"{s.public_base_url.rstrip('/')}/daily-{date_key}.html"
 
-    # 5) 持久化 + 审计
+    # 5) 持久化 + 审计：意图先行（S5 三段式 intent→send→commit）
     with session_factory() as session:
         digest_row = Digest(
             id=uuid.UUID(digest_id),
@@ -366,25 +405,20 @@ def run_daily_digest(
                 attempted_at=now,
             )
 
-        # 6) 飞书发送（幂等键保护）
-        if feishu_status != "sent":
+        # 6) 飞书意图：先提交 sending（发送前落库），崩溃后可辨识、不重发
+        # （feishu=sending 而 html 未 sent 的事务上不可达——html 与飞书意图
+        # 同事务提交；防御性排除以防手工改库引入重发窗口）
+        if feishu_status not in ("sent", "sending"):
             if webhook_url:
-                channel = FeishuChannel(webhook_url, poster=poster)
-                feishu_result = channel.send_daily(digest_payload, result.published_url)
-                result.feishu = "sent" if feishu_result.ok else "failed"
                 _upsert_attempt(
                     session,
                     keys["feishu"],
                     digest_id=digest_row.id,
                     channel="feishu",
                     destination=webhook_fingerprint(webhook_url),
-                    status="sent" if feishu_result.ok else "failed",
-                    provider_response_id=feishu_result.provider_response_id,
-                    error=feishu_result.error,
+                    status="sending",
                     attempted_at=now,
                 )
-                if not feishu_result.ok:
-                    digest_row.status = "degraded"  # §13.2：记录待补发
             else:
                 result.feishu = "skipped"
                 _upsert_attempt(
@@ -400,6 +434,35 @@ def run_daily_digest(
         else:
             result.feishu = "sent"
         session.commit()
+
+    # 7) 发送（事务外；S5：send 成功后崩溃 → DB 停留在 sending，重跑不重发）
+    feishu_result = None
+    feishu_dest: str | None = None
+    if feishu_status not in ("sent", "sending") and webhook_url:
+        feishu_dest = webhook_fingerprint(webhook_url)
+        channel = FeishuChannel(webhook_url, poster=poster)
+        feishu_result = channel.send_daily(digest_payload, result.published_url)
+        result.feishu = "sent" if feishu_result.ok else "failed"
+
+    # 8) 回写结果
+    if feishu_result is not None:
+        with session_factory() as session:
+            _upsert_attempt(
+                session,
+                keys["feishu"],
+                digest_id=uuid.UUID(digest_id),
+                channel="feishu",
+                destination=feishu_dest,
+                status="sent" if feishu_result.ok else "failed",
+                provider_response_id=feishu_result.provider_response_id,
+                error=feishu_result.error,
+                attempted_at=now,
+            )
+            if not feishu_result.ok:
+                d = session.get(Digest, uuid.UUID(digest_id))
+                if d is not None:
+                    d.status = "degraded"  # §13.2：记录待补发
+            session.commit()
 
     log.info(
         "daily_digest.done",
