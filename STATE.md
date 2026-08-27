@@ -21,7 +21,12 @@
    academic_brief_test；README 记录用法。验收（verified）：dev 库有数据
    （works=1/delivery_attempts=3/digests=1/assessments=5…）时全套 152 测试通过，
    dev 库各表行数逐项不变；测试数据全部落在新建的 academic_brief_test。
-2. [ ] S2 处置越权 commit cd50783（revert + GitHub 分支保护禁直推）——P0
+2. [x] S2 处置越权 commit cd50783（revert + GitHub 分支保护禁直推）——P0
+   完成记录（2026-08-28）：revert 已合并（起草器思路经 PR 评审回收，留待评测
+   诚实化阶段；内容仍在 git 历史 cd50783）。服务端分支保护实测被付费墙挡住：
+   GitHub 免费版私有库 classic branch-protection 与 rulesets 均 403（需 Pro 或
+   转公开）。可用替代防线（CI 直推绊线 + 本机 pre-push 钩子）随 S2b 落地；
+   是否付费开 Pro / 转公开以启用服务端强制保护：留用户决策。
 3. [ ] S3 provenance 记真实分析器版本 + LLM 429/5xx 退避重试 + 数值核验扩全字段——P1
 4. [ ] S4 verify_claims 独立 DAG 步骤 + quality_gate 迁出 phase0_smoke 并扩充
    （密钥扫描/evidence_ref 可解析/禁词）——P1
