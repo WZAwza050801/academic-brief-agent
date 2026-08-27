@@ -80,9 +80,7 @@ def test_gate_collects_all_problems(settings, valid_brief):
 def test_gate_resolves_evidence_refs_against_authorized_spans(valid_brief):
     work_id = valid_brief["paper_id"]
     brief = dict(valid_brief)
-    brief["main_findings"] = [
-        {"statement": "Accuracy 98.7% on HS3D.", "evidence_ref": "span-aaa"}
-    ]
+    brief["main_findings"] = [{"statement": "Accuracy 98.7% on HS3D.", "evidence_ref": "span-aaa"}]
     # 引用不在授权集 → 拒绝
     with pytest.raises(RuntimeError, match="not in authorized spans"):
         quality_gate(
@@ -138,7 +136,11 @@ def test_gate_checks_top_level_evidence_refs(valid_brief):
     [
         ("one_sentence", "模型性能优异（key sk-abcdef0123456789abcdef）", "secret leak"),
         ("method", "调用内部服务 Bearer abcdefghijklmnop123", "secret leak"),
-        ("problem", "webhook https://open.feishu.cn/open-apis/bot/v2/hook/xxx 上报到群", "secret leak"),
+        (
+            "problem",
+            "webhook https://open.feishu.cn/open-apis/bot/v2/hook/xxx 上报到群",
+            "secret leak",
+        ),
         ("one_sentence", "证据段（授权材料，id 即引用锚点）：如下", "prompt leak"),
         ("method", "上次输出被门禁拒绝（数值核验失败）。", "prompt leak"),
     ],

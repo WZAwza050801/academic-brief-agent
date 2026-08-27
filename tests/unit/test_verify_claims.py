@@ -18,9 +18,7 @@ def _brief(**overrides) -> dict:
         "method": "CNN 与 LSTM 集成。",
         "data_and_evaluation": "HS3D 数据集。",
         "why_now": None,
-        "main_findings": [
-            {"statement": "Accuracy of 98.7% on HS3D.", "evidence_ref": "s1"}
-        ],
+        "main_findings": [{"statement": "Accuracy of 98.7% on HS3D.", "evidence_ref": "s1"}],
         "limitations": [],
     }
     base.update(overrides)
@@ -43,9 +41,7 @@ def test_rule_style_brief_passes_vacuously():
 
 
 def test_fabricated_finding_number_rejected():
-    bad = _brief(
-        main_findings=[{"statement": "Accuracy of 99.9% on HS3D.", "evidence_ref": "s1"}]
-    )
+    bad = _brief(main_findings=[{"statement": "Accuracy of 99.9% on HS3D.", "evidence_ref": "s1"}])
     verdicts = verify_claims({"w-1": bad}, SPANS)
     assert not verdicts[0].ok
     assert any(v.number == "99.9" for v in verdicts[0].violations)
