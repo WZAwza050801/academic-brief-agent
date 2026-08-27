@@ -145,9 +145,12 @@ def run_full_daily_cycle(
         result.errors.append(f"discovery: {exc}")
         log.error("cycle.discovery_failed", error=str(exc), run_id=run_id)
 
+    import os as _os
+
+    unpaywall_email = _os.environ.get("UNPAYWALL_EMAIL", "academic-brief-agent@example.org")
     try:
         result.fulltext = run_fulltext_pipeline(
-            factory, ft_transport, "academic-brief-agent@example.org", run_id=run_id
+            factory, ft_transport, unpaywall_email, run_id=run_id
         )
     except Exception as exc:  # noqa: BLE001
         result.errors.append(f"fulltext: {exc}")
