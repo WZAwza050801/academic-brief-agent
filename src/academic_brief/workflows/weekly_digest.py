@@ -25,7 +25,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..agents.factory import get_analyzer
-from ..agents.rule_analyzer import MODEL_VERSION as ANALYZER_VERSION
 from ..agents.rule_analyzer import AnalysisError, SpanRef, WorkMeta
 from ..config import Settings, load_settings
 from ..delivery.email import EmailChannel
@@ -116,8 +115,10 @@ def _collect(session: Session, window_start: datetime) -> list[tuple[Work, float
     )
 
 
-def _analyze_all(session_factory: sessionmaker[Session], works: list[Work]) -> dict[str, dict]:
-    """逐篇规则分析（失败跳过，§13.2）。"""
+def _analyze_all(
+    session_factory: sessionmaker[Session], works: list[Work], analyze
+) -> dict[str, dict]:
+    """逐篇分析（失败跳过，§13.2）。analyze 由调用方经 get_analyzer() 一次性构造。"""
     briefs: dict[str, dict] = {}
     with session_factory() as session:
         for work in works:
@@ -145,8 +146,7 @@ def _analyze_all(session_factory: sessionmaker[Session], works: list[Work]) -> d
                 topics=list(topics),
             )
             try:
-                _analyze, _v = get_analyzer()
-                briefs[str(work.id)] = _analyze(
+                briefs[str(work.id)] = analyze(
                     meta, [SpanRef(str(s.id), s.section, s.content) for s in spans]
                 )
             except AnalysisError:
@@ -349,7 +349,8 @@ def run_weekly(
         return result
     result.papers = len(papers)
 
-    briefs = _analyze_all(session_factory, [w for w, _s, _t in papers])
+    selection = get_analyzer()  # 真实版本记入溯源（S3）
+    briefs = _analyze_all(session_factory, [w for w, _s, _t in papers], selection.analyze)
 
     # 2) 趋势检测（失败/零趋势 → 降级索引版 §13.2）
     degraded = False
@@ -413,8 +414,11 @@ def run_weekly(
             coverage_to=now,
             payload=payload,
             template_version=template,
-            prompt_versions={**s.provenance["prompt_versions"], "analyzer": ANALYZER_VERSION},
-            model_versions={**s.provenance["model_versions"], "analysis": ANALYZER_VERSION},
+            prompt_versions={
+                **s.provenance["prompt_versions"],
+                "analyzer": selection.prompt_version,
+            },
+            model_versions={**s.provenance["model_versions"], "analysis": selection.model_version},
             run_id=uuid.UUID(run_id) if run_id else None,
         )
         session.add(digest_row)

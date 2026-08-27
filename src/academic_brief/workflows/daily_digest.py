@@ -19,7 +19,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..agents.factory import get_analyzer
-from ..agents.rule_analyzer import MODEL_VERSION as ANALYZER_VERSION
 from ..agents.rule_analyzer import AnalysisError, SpanRef, WorkMeta
 from ..config import Settings, load_settings
 from ..delivery.feishu import FeishuChannel, Poster, webhook_fingerprint
@@ -249,13 +248,17 @@ def run_daily_digest(
         return result
 
     # 2) 逐篇分析：单篇失败移除，不阻塞整期（§13.2）
+    # 分析器整期只构造一次（P3-24），真实版本记入溯源（S3：不恒写 rule-analyzer.v1）
+    selection = get_analyzer()
+    log.info(
+        "daily_digest.analyzer", model=selection.model_version, prompt=selection.prompt_version
+    )
     briefs: list[tuple[dict, str, float]] = []
     with session_factory() as session:
         for work, score in candidates:
             try:
                 meta, spans, _ = _load_meta(session, work)
-                _analyze, _v = get_analyzer()
-                brief = _analyze(meta, spans)
+                brief = selection.analyze(meta, spans)
             except AnalysisError as exc:
                 result.dropped_works.append(str(work.id))
                 log.warning(
@@ -292,8 +295,11 @@ def run_daily_digest(
             coverage_to=now,
             payload=digest_payload,
             template_version=s.provenance["template_version"],
-            prompt_versions={**s.provenance["prompt_versions"], "analyzer": ANALYZER_VERSION},
-            model_versions={**s.provenance["model_versions"], "analysis": ANALYZER_VERSION},
+            prompt_versions={
+                **s.provenance["prompt_versions"],
+                "analyzer": selection.prompt_version,
+            },
+            model_versions={**s.provenance["model_versions"], "analysis": selection.model_version},
             run_id=uuid.UUID(run_id) if run_id else None,
         )
         session.add(digest_row)
