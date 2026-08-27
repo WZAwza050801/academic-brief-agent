@@ -15,15 +15,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from academic_brief.config import load_settings  # noqa: E402
-from academic_brief.db import make_engine, make_session_factory  # noqa: E402
-from academic_brief.observability.logging import configure_logging, new_run_id  # noqa: E402
-from academic_brief.sources.arxiv import ArxivAdapter  # noqa: E402
-from academic_brief.sources.base import RateLimitedTransport, StaticTransport  # noqa: E402
-from academic_brief.sources.biorxiv import BiorxivAdapter  # noqa: E402
-from academic_brief.sources.europepmc import EuropePmcAdapter  # noqa: E402
-from academic_brief.sources.pubmed import PubMedAdapter  # noqa: E402
-from academic_brief.workflows.discovery import run_discovery  # noqa: E402
+from academic_brief.config import load_settings
+from academic_brief.db import make_engine, make_session_factory
+from academic_brief.observability.logging import configure_logging, new_run_id
+from academic_brief.sources.arxiv import ArxivAdapter
+from academic_brief.sources.base import RateLimitedTransport, StaticTransport
+from academic_brief.sources.biorxiv import BiorxivAdapter
+from academic_brief.sources.europepmc import EuropePmcAdapter
+from academic_brief.sources.pubmed import PubMedAdapter
+from academic_brief.workflows.discovery import run_discovery
 
 FIX = Path(load_settings().repo_root) / "tests" / "fixtures" / "sources"
 
