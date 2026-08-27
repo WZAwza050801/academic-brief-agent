@@ -48,12 +48,20 @@
 5. [ ] 黄金集扩到 100×2 人工标注（持续项，与 §7.3 去重指标同一批人工投入）
 6. [ ] E1 模型供应商接口 + E2 相关性 Agent（语义第二阶段，规则预筛之上）
 
-## Phase 3 候选队列（§21：全文与单篇分析）
+## Phase 3 核心完成（2026-08-27）
 
-1. [ ] D1/D5 开放获取解析（Europe PMC XML 优先）+ 摘要降级路径
-2. [ ] D2 GROBID/Docling 接入（PDF 解析）+ D3 章节锚点
-3. [ ] D4 evidence span（每条精确数字可跳回证据）
-4. [ ] E1 AnalysisRuntime 协议 + E3 单篇分析 + E4 事实核验
+1. [x] D1/D5 OA-first 解析链（§8.1 子集）：EPMC XML → Unpaywall（PDF 只记资产，
+   GROBID 未接入前显式 pending_parse + 分析降级摘要级）→ abstract_only 降级；
+   闭源/错误页/无 DOI 均显式走降级，不带病解析
+2. [x] D3 章节/段落锚点：JATS 解析器（20 节/38 段实测），确定性锚点 sec:i/p:j
+3. [x] D4 evidence span：XML 全段落落库（content_hash 去重）；摘要降级登记为
+   唯一 Abstract 证据段；license 从 ali:license_ref 提取（cc-by 实测）
+4. [x] 幂等：资产 (work,source_url,content_hash) 去重、spans 首解析写入；
+   集成测试验证重跑零新增
+5. [x] E1 AnalysisRuntime 协议骨架（agents/runtime.py，§4.1；
+   实现在 E2–E4 接入，业务代码不绑供应商）
+6. [ ] D2 GROBID/Docling PDF 解析（unpaywall PDF 路径现为 pending_parse）
+7. [ ] E3 单篇分析 Agent（吃 evidence spans 出 PaperBrief）+ E4 事实核验
 
 ## Epic 总览（§22）
 
@@ -85,3 +93,6 @@
 - 2026-08-27 Phase 2 核心完成：两专题包 v1（§2.3 达标+校验器）；规则预筛+多标签
   （migration 0004 work_topics）；种子黄金集 32×2；评测 harness macro F1=1.000
   （种子口径）；66 测试全绿
+- 2026-08-27 Phase 3 核心完成：OA-first 全文链（EPMC XML→Unpaywall→摘要降级）；
+  JATS 锚点解析 + evidence spans 落库（license cc-by 实测）；E1 协议骨架；
+  全文夹具三形态（OA-XML/OA-PDF/闭源）；76 测试全绿
