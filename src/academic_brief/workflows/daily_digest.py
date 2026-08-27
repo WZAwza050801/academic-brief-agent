@@ -25,7 +25,8 @@ from ..delivery.feishu import FeishuChannel, Poster, webhook_fingerprint
 from ..models import DeliveryAttempt, Digest, DigestItem, EvidenceSpan, Work, WorkTopic
 from ..rendering.html import HtmlRenderer
 from ..schemas.validation import validate_content
-from .phase0_smoke import quality_gate
+from ..verification.quality_gate import quality_gate
+from ..verification.verify_claims import verify_claims
 
 log = structlog.get_logger("daily_digest")
 
@@ -83,7 +84,15 @@ def _load_meta(session: Session, work: Work) -> tuple[WorkMeta, list[SpanRef], f
         canonical_doi=work.canonical_doi,
         topics=topic_ids,
     )
-    return meta, [SpanRef(str(s.id), s.section, s.content) for s in spans], top_score
+    span_refs = [SpanRef(str(s.id), s.section, s.content) for s in spans]
+    # 分析器以 meta.abstract 兜底生成 one_sentence 等字段（无 Abstract span 行时），
+    # 摘要本身是来源记录的真实材料——必须进入核验/门禁的授权证据集，
+    # 否则 verify_claims 会把摘要里的数字误判为不可核验（S4 实证）。
+    abstract = (work.abstract or "").strip()
+    has_abstract_span = any((s.section or "").lower() == "abstract" for s in span_refs)
+    if abstract and not has_abstract_span:
+        span_refs.append(SpanRef("abstract-synthetic", "Abstract", abstract))
+    return meta, span_refs, top_score
 
 
 def _select_candidates(session: Session, window_start: datetime, limit: int = 10):
@@ -254,6 +263,7 @@ def run_daily_digest(
         "daily_digest.analyzer", model=selection.model_version, prompt=selection.prompt_version
     )
     briefs: list[tuple[dict, str, float]] = []
+    spans_by_work: dict[str, dict[str, str]] = {}
     with session_factory() as session:
         for work, score in candidates:
             try:
@@ -265,15 +275,33 @@ def run_daily_digest(
                     "daily_digest.item_dropped", work_id=str(work.id), error=str(exc), run_id=run_id
                 )
                 continue
+            spans_by_work[meta.work_id] = {s.span_id: s.content for s in spans}
             briefs.append((brief, (meta.topics or ["uncategorized"])[0], score))
     if not briefs:
         log.info("daily_digest.no_analyzable_items", date=date_key, run_id=run_id)
         return result
 
-    # 3) 组装 + 门禁
+    # 2b) verify_claims 独立 DAG 步骤（§14.2；审查 P1-3）：rule 路径空真也执行
+    verdicts = verify_claims({b["paper_id"]: b for b, _t, _s in briefs}, spans_by_work)
+    rejected = {v.work_id for v in verdicts if not v.ok}
+    for v in verdicts:
+        if not v.ok:
+            result.dropped_works.append(v.work_id)
+            log.warning(
+                "daily_digest.claim_violation",
+                work_id=v.work_id,
+                violations=[f"{x.number!r} in {x.evidence_ref}" for x in v.violations[:3]],
+                run_id=run_id,
+            )
+    briefs = [entry for entry in briefs if entry[0]["paper_id"] not in rejected]
+    if not briefs:
+        log.info("daily_digest.no_verifiable_items", date=date_key, run_id=run_id)
+        return result
+
+    # 3) 组装 + 门禁（evidence 引用按授权 span 集核验，§13.1）
     digest_id = str(uuid.uuid4())
     digest_payload = _assemble(digest_id, now, briefs, s)
-    quality_gate(digest_payload)
+    quality_gate(digest_payload, evidence_span_ids=spans_by_work)
     result.digest_id = digest_id
     result.items = len(briefs)
 
