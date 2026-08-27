@@ -73,7 +73,7 @@
 | D 全文与证据 | OA 解析、GROBID/Docling、evidence span、降级 | ⬜ |
 | E Agent | 供应商接口、A–E 五个 Agent、Harness 受限插件 | ⬜ |
 | F 排序与社区 | 排序特征、GitHub/OpenReview 信号、提醒门禁 | 🔄 F1 规则预筛+多标签+P@10 评测完成 |
-| G 快报与发布 | Digest 协议、组装、HTML/飞书/邮件、幂等 | 🔄 契约+HTML 渲染+组装门禁已通（模拟链路） |
+| G 快报与发布 | Digest 协议、组装、HTML/飞书/邮件、幂等 | ✅ 日报/HTML/飞书/幂等闭环（邮件反馈待 Phase 6） |
 | H 运行与质量 | Prefect flows、监控、门禁、runbook | ⬜ |
 
 ## 下一个里程碑（§26）
@@ -96,3 +96,6 @@
 - 2026-08-27 Phase 3 核心完成：OA-first 全文链（EPMC XML→Unpaywall→摘要降级）；
   JATS 锚点解析 + evidence spans 落库（license cc-by 实测）；E1 协议骨架；
   全文夹具三形态（OA-XML/OA-PDF/闭源）；76 测试全绿
+- 2026-08-27 Phase 4 核心完成：rule-analyzer（真实 PaperBrief 带证据引用）；
+  日报工作流（封闭式幂等+同日飞书补发）；飞书卡片适配器；schema 升 0.1.1
+  （doi_url 可空）；89 测试全绿；scripts/run_daily.py 全链入口

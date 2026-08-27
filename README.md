@@ -18,8 +18,11 @@ Agent 只负责需要语义判断的环节，全自动发布必须先过机器�
 | 工程设计 Draft v0.1 | ✅ 2026-08-27（`docs/design/`） |
 | 工作区与仓库骨架 | ✅ 2026-08-27 |
 | Phase 0：骨架与契约（schema / migration / CI / 模拟链路） | ✅ 2026-08-27 |
-| Phase 1：论文发现与规范化（PubMed 等适配器） | ⬜ 下一步 |
-| Phase 2–7 | ⬜ 见设计文档 §21 |
+| Phase 1：论文发现与规范化（六源适配器） | ✅ 2026-08-27 |
+| Phase 2：专题预筛 + 黄金集 | ✅ 2026-08-27 |
+| Phase 3：OA 全文 + 证据链 | ✅ 2026-08-27 |
+| Phase 4：日报 HTML + 飞书闭环 | ✅ 2026-08-27 |
+| Phase 5–7（社区信号/周报/个性化） | ⬜ 见设计文档 §21 |
 
 ## 文档入口
 
@@ -62,4 +65,8 @@ uv run python scripts/dev_bootstrap.py
 # 4. 测试
 uv run pytest tests/unit -q               # 无外网、无数据库
 uv run pytest tests/integration -q        # 需要本地 PostgreSQL
+
+# 5. 每日快报全链（离线演示；.env 配 FEISHU_WEBHOOK_URL 后真实发送）
+uv run python scripts/run_daily.py --offline
+# 产物：local_output/site/daily-<date>.html
 ```

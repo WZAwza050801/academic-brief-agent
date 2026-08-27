@@ -12,7 +12,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # 代码/契约/模板版本（§6.7 溯源与幂等键的组成部分；变更走版本号）
-SCHEMA_VERSION = "0.1.0"
+SCHEMA_VERSION = "0.1.1"
 TEMPLATE_VERSION = "daily-html.v0.1"
 MODEL_VERSION = "simulated-analyzer.v0"  # Phase 0 模拟分析器；Epic E1 换真实供应商
 PREFILTER_MODEL_VERSION = "rule-prefilter.v1"  # §10.1 第一阶段确定性预筛
@@ -37,6 +37,10 @@ class Settings:
     schemas_dir: Path = REPO_ROOT / "schemas"
     templates_dir: Path = REPO_ROOT / "src" / "academic_brief" / "rendering" / "templates"
     output_dir: Path = REPO_ROOT / "local_output"
+    # 公网基址（§15.2：飞书链接只指向已发布页面；未配置则卡片不携带链接）
+    public_base_url: str | None = field(
+        default_factory=lambda: os.environ.get("SITE_PUBLIC_BASE_URL") or None
+    )
 
     @property
     def provenance(self) -> dict:
