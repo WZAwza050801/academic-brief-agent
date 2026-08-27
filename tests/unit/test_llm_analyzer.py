@@ -1,4 +1,5 @@
 """LLM 分析器（E1/E3）：证据纪律、修复机会、数值核验、工厂回退。全离线。"""
+
 from __future__ import annotations
 
 import json
@@ -17,9 +18,7 @@ class FakeTransport:
 
     def post_json(self, url, headers, payload):
         self.calls.append(payload)
-        body = json.dumps(
-            {"choices": [{"message": {"content": self.replies.pop(0)}}]}
-        )
+        body = json.dumps({"choices": [{"message": {"content": self.replies.pop(0)}}]})
         return 200, body
 
 
@@ -36,10 +35,21 @@ def meta() -> WorkMeta:
 
 def spans() -> list[SpanRef]:
     return [
-        SpanRef("aaaa0000-0000-0000-0000-000000000001", "Abstract", "Ensemble approach for splice site prediction."),
-        SpanRef("bbbb0000-0000-0000-0000-000000000002", "Methods", "We combine CNN and LSTM on HS3D dataset."),
-        SpanRef("cccc0000-0000-0000-0000-000000000003", "Performance evaluation",
-                "The model achieved 98.7% accuracy and 97.1% specificity on HS3D."),
+        SpanRef(
+            "aaaa0000-0000-0000-0000-000000000001",
+            "Abstract",
+            "Ensemble approach for splice site prediction.",
+        ),
+        SpanRef(
+            "bbbb0000-0000-0000-0000-000000000002",
+            "Methods",
+            "We combine CNN and LSTM on HS3D dataset.",
+        ),
+        SpanRef(
+            "cccc0000-0000-0000-0000-000000000003",
+            "Performance evaluation",
+            "The model achieved 98.7% accuracy and 97.1% specificity on HS3D.",
+        ),
     ]
 
 
@@ -51,7 +61,10 @@ def _valid_fields() -> dict:
         "method": "集成 CNN 与 LSTM。",
         "data_and_evaluation": "在 HS3D 数据集评测。",
         "main_findings": [
-            {"statement": "在 HS3D 上达到 98.7% 准确率。", "evidence_ref": "cccc0000-0000-0000-0000-000000000003"}
+            {
+                "statement": "在 HS3D 上达到 98.7% 准确率。",
+                "evidence_ref": "cccc0000-0000-0000-0000-000000000003",
+            }
         ],
         "limitations": [],
         "confidence": "medium",
@@ -79,7 +92,9 @@ def test_unknown_span_ref_rejected_then_repaired():
     bad["main_findings"] = [
         {"statement": "达到 99.9% 准确率。", "evidence_ref": "deadbeef-0000-0000-0000-00000000000x"}
     ]
-    az, t = _analyzer([json.dumps(bad, ensure_ascii=False), json.dumps(_valid_fields(), ensure_ascii=False)])
+    az, t = _analyzer(
+        [json.dumps(bad, ensure_ascii=False), json.dumps(_valid_fields(), ensure_ascii=False)]
+    )
     brief = az.analyze(meta(), spans())
     assert len(t.calls) == 2  # 一次修复机会（§17.3）
     assert brief["main_findings"][0]["evidence_ref"].startswith("cccc")
@@ -88,8 +103,10 @@ def test_unknown_span_ref_rejected_then_repaired():
 def test_fabricated_number_rejected():
     bad = _valid_fields()
     bad["main_findings"] = [
-        {"statement": "在 HS3D 上达到 99.5% 准确率。",  # 数字不在 span 里
-         "evidence_ref": "cccc0000-0000-0000-0000-000000000003"}
+        {
+            "statement": "在 HS3D 上达到 99.5% 准确率。",  # 数字不在 span 里
+            "evidence_ref": "cccc0000-0000-0000-0000-000000000003",
+        }
     ]
     az, _t = _analyzer([json.dumps(bad, ensure_ascii=False), json.dumps(bad, ensure_ascii=False)])
     with pytest.raises(AnalysisError, match="numeric check failed|failed validation"):

@@ -1,4 +1,5 @@
 """数值核验（E4-lite）。"""
+
 from __future__ import annotations
 
 from academic_brief.verification.numeric_check import check_findings

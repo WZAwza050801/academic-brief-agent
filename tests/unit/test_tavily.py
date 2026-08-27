@@ -1,11 +1,11 @@
 """Tavily 适配器（§5.1C）：分类、ID 提取、不建论文。全离线夹具。"""
+
 from __future__ import annotations
 
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from academic_brief.sources.tavily import PostTransport, TavilyAdapter, classify_result
+from academic_brief.sources.tavily import TavilyAdapter, classify_result
 
 FIX = Path(__file__).parents[1] / "fixtures" / "community"
 
@@ -21,11 +21,22 @@ class FakePost:
 
 
 def test_classify_github_doi_web():
-    gh = classify_result({"url": "https://github.com/Kuanhao-Chao/splam", "title": "t", "content": "c", "score": 0.9})
+    gh = classify_result(
+        {"url": "https://github.com/Kuanhao-Chao/splam", "title": "t", "content": "c", "score": 0.9}
+    )
     assert gh.kind == "github" and gh.extracted_id == "Kuanhao-Chao/splam"
-    doi = classify_result({"url": "https://doi.org/10.1186/s12859-022-04971-w", "title": "t", "content": "", "score": 0.5})
+    doi = classify_result(
+        {
+            "url": "https://doi.org/10.1186/s12859-022-04971-w",
+            "title": "t",
+            "content": "",
+            "score": 0.5,
+        }
+    )
     assert doi.kind == "doi" and doi.extracted_id.startswith("10.1186/")
-    web = classify_result({"url": "https://khchao.com/posts/splam", "title": "t", "content": "", "score": 0.7})
+    web = classify_result(
+        {"url": "https://khchao.com/posts/splam", "title": "t", "content": "", "score": 0.7}
+    )
     assert web.kind == "web" and web.extracted_id is None
 
 
