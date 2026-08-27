@@ -8,9 +8,8 @@ medical_imaging_cv 与 medical_llm_clinical 专题的重点 venue）。
 from __future__ import annotations
 
 import json
-from datetime import date
 
-from .base import AdapterError, DiscoveryBatch, HttpTransport, RawWork
+from .base import AdapterError, DiscoveryBatch, HttpTransport, RawWork, today_utc
 
 DBLP_API = "https://dblp.org/search/publ/api"
 PARSER_VERSION = "dblp-publ.v1"
@@ -83,7 +82,7 @@ class DblpAdapter:
                 continue
             external = payload.get("dblp_key") or payload["title"][:80]
             items.append(RawWork(self.source_id, str(external), payload))
-        return DiscoveryBatch(self.source_id, items, next_cursor=date.today().isoformat())
+        return DiscoveryBatch(self.source_id, items, next_cursor=today_utc().isoformat())
 
     def healthcheck(self) -> bool:
         return self._transport.get(DBLP_API, {"q": "test", "format": "json", "h": "1"}).ok

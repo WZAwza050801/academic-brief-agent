@@ -1,4 +1,5 @@
 """Semantic Scholar 引用信号 + DBLP 会议发现（§9.1/§5.1B）。全离线夹具。"""
+
 from __future__ import annotations
 
 import json
@@ -7,7 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from academic_brief.ranking.community import combine_signals, no_signal_score, score_citations, score_github
+from academic_brief.ranking.community import (
+    combine_signals,
+    score_citations,
+    score_github,
+)
 from academic_brief.sources.base import AdapterError, StaticTransport
 from academic_brief.sources.dblp import DblpAdapter, parse_dblp_hit
 from academic_brief.sources.github_signals import GithubObservation
@@ -65,8 +70,21 @@ def test_citation_velocity_not_cumulative():
 
 def test_combine_takes_strongest_and_confirms():
     now = datetime(2026, 8, 27, tzinfo=UTC)
-    gh = score_github(GithubObservation("a/b", "u", 61, 6, 1, "2022-10-24T00:00:00Z",
-                                         "2026-07-29T00:00:00Z", "d", "high", ["splam"]), now)
+    gh = score_github(
+        GithubObservation(
+            "a/b",
+            "u",
+            61,
+            6,
+            1,
+            "2022-10-24T00:00:00Z",
+            "2026-07-29T00:00:00Z",
+            "d",
+            "high",
+            ["splam"],
+        ),
+        now,
+    )
     cite = score_citations(20, 2, "2022-10-06", now)
     combined = combine_signals(gh, cite, confirmed=True)
     assert combined.score >= max(gh.score, cite.score)
@@ -81,9 +99,16 @@ def test_combine_all_none():
 
 
 def test_dblp_parse_hit_with_and_without_doi():
-    with_doi = parse_dblp_hit({"title": "SegQC: segmentation QC", "venue": "Medical Image Anal.",
-                               "year": "2025", "doi": "https://doi.org/10.1016/j.media.2025.1",
-                               "authors": {"author": [{"text": "Alice"}, {"text": "Bob"}]}, "key": "j/media/1"})
+    with_doi = parse_dblp_hit(
+        {
+            "title": "SegQC: segmentation QC",
+            "venue": "Medical Image Anal.",
+            "year": "2025",
+            "doi": "https://doi.org/10.1016/j.media.2025.1",
+            "authors": {"author": [{"text": "Alice"}, {"text": "Bob"}]},
+            "key": "j/media/1",
+        }
+    )
     assert with_doi["doi"] == "10.1016/j.media.2025.1"
     assert with_doi["peer_review_status"] == "peer_reviewed"
     assert with_doi["dates"]["issue_date"] == "2025"
