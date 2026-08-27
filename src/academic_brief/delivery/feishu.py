@@ -151,6 +151,13 @@ class FeishuChannel:
 
     def send_daily(self, digest: dict, published_url: str | None) -> FeishuResult:
         payload = build_daily_card(digest, published_url)
+        return self._send_payload(payload)
+
+    def send_daily_alert(self, digest: dict, published_url: str | None) -> FeishuResult:
+        payload = build_alert_card(digest, published_url)
+        return self._send_payload(payload)
+
+    def _send_payload(self, payload: dict) -> FeishuResult:
         error: str | None = None
         for attempt in range(self._max_retries + 1):
             status, body = self._poster.post_json(self._url, payload)
@@ -174,3 +181,61 @@ class FeishuChannel:
                 continue
             error = f"HTTP {status}: {body[:200]}"
         return FeishuResult(False, None, error or "exhausted retries")
+
+
+def build_alert_card(digest: dict, published_url: str | None) -> dict:
+    """major_alert 卡片（§12.4：30–60 秒可读完）。措辞纪律由门禁保证。"""
+    summary = digest.get("situation_summary") or "高优先级论文提醒"
+    title_word = summary.split("】")[0].lstrip("【") if "】" in summary else "高优先级论文提醒"
+    item = digest["items"][0]
+    b = item["paper_brief"]
+    badge = {
+        "peer_reviewed": "🟢 同行评审",
+        "preprint": "🟡 预印本",
+        "unknown": "⚪ 状态未知",
+    }.get(b["publication_status"], "⚪ 状态未知")
+
+    lines = [
+        f"**{b['title']}**",
+        b["one_sentence"],
+        f"{badge} · 置信度 {b['confidence']} · 触发原因：{item.get('reason_selected', '')[:120]}",
+    ]
+    for f in b.get("main_findings", [])[:2]:
+        lines.append(f"· {f['statement'][:90]}")
+    elements: list[dict] = [
+        {"tag": "div", "text": {"tag": "lark_md", "content": "\n".join(lines)}},
+        {"tag": "hr"},
+    ]
+    if published_url:
+        elements.append(
+            {
+                "tag": "action",
+                "actions": [
+                    {
+                        "tag": "button",
+                        "text": {"tag": "plain_text", "content": "📄 查看完整分析"},
+                        "url": published_url,
+                        "type": "danger",
+                    }
+                ],
+            }
+        )
+    elements.append(
+        {
+            "tag": "note",
+            "elements": [
+                {"tag": "plain_text", "content": digest.get("auto_generated_notice", "自动生成")}
+            ],
+        }
+    )
+    return {
+        "msg_type": "interactive",
+        "card": {
+            "config": {"wide_screen_mode": True},
+            "header": {
+                "title": {"tag": "plain_text", "content": f"🚨 {title_word} · 学术快报"},
+                "template": "red",
+            },
+            "elements": elements,
+        },
+    }

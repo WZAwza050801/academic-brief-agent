@@ -13,7 +13,11 @@ import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+_REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(_REPO / "src"))
+sys.path.insert(0, str(_REPO))
+
+from scripts.run_scheduled import load_dotenv
 
 from academic_brief.observability.logging import configure_logging, new_run_id
 from academic_brief.workflows.cycle import run_full_daily_cycle
@@ -21,6 +25,7 @@ from academic_brief.workflows.cycle import run_full_daily_cycle
 
 def main() -> int:
     live = "--offline" not in sys.argv
+    load_dotenv(_REPO / ".env")
     configure_logging()
     run_id = new_run_id()
     print(f"run_id={run_id}")

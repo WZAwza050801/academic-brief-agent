@@ -35,8 +35,11 @@ class HtmlRenderer:
         return self._template_version
 
     def render_daily(self, digest: dict) -> str:
-        if digest.get("digest_type") != "daily":
-            raise RenderError(f"expected daily digest, got {digest.get('digest_type')!r}")
+        """日报与重大提醒共用同一版式（同构的 items 渲染）。"""
+        if digest.get("digest_type") not in ("daily", "major_alert"):
+            raise RenderError(
+                f"expected daily/major_alert digest, got {digest.get('digest_type')!r}"
+            )
         try:
             template = self._env.get_template("daily.html.j2")
         except jinja2.TemplateNotFound as exc:

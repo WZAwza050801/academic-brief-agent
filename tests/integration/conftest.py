@@ -7,6 +7,16 @@ from sqlalchemy import create_engine, text
 
 from academic_brief.config import load_settings
 
+
+@pytest.fixture(autouse=True)
+def _redirect_output(tmp_path_factory):
+    """集成测试产物（HTML/日志）写入临时目录，不污染 local_output/site（§5.2 卫生）。"""
+    import os
+
+    os.environ["BRIEF_OUTPUT_DIR"] = str(tmp_path_factory.mktemp("brief_output"))
+    yield
+    os.environ.pop("BRIEF_OUTPUT_DIR", None)
+
 TABLES = (
     "delivery_attempts",
     "digest_items",

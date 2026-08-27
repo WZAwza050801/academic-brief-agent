@@ -24,6 +24,7 @@ from ..sources.base import HttpTransport, RateLimitedTransport, StaticTransport
 from ..sources.biorxiv import BiorxivAdapter
 from ..sources.europepmc import EuropePmcAdapter
 from ..sources.pubmed import PubMedAdapter
+from .alert_cycle import AlertCycleReport, run_alert_cycle
 from .daily_digest import DailyDigestResult, run_daily_digest
 from .discovery import DiscoveryReport, run_discovery
 from .fulltext_pipeline import FulltextReport, run_fulltext_pipeline
@@ -79,6 +80,7 @@ class CycleResult:
     fulltext: FulltextReport | None = None
     tagging: TaggingReport | None = None
     digest: DailyDigestResult | None = None
+    alerts: AlertCycleReport | None = None
     errors: list[str] = field(default_factory=list)
 
     def render_text(self) -> str:
@@ -105,6 +107,8 @@ class CycleResult:
                 f"feishu={d.feishu} html={d.html_path}"
                 + (" (当日已发布：幂等跳过)" if d.skipped_rerun else "")
             )
+        if self.alerts:
+            lines.append(f"  {self.alerts.render_text()}")
         for e in self.errors:
             lines.append(f"  ERROR: {e}")
         return "\n".join(lines)
@@ -150,4 +154,39 @@ def run_full_daily_cycle(
         result.errors.append(f"daily_digest: {exc}")
         log.error("cycle.digest_failed", error=str(exc), run_id=run_id)
 
+    # 高优先级提醒（§14.1 高频发现流后半；24h 幂等，日报后跑不重复）
+    try:
+        import os
+
+        from ..sources.github_signals import GithubSignalAdapter
+
+        gh_token = os.environ.get("GITHUB_TOKEN")
+        gh_headers = {"Authorization": f"Bearer {gh_token}"} if gh_token else None
+        gh_transport = (
+            RateLimitedTransport(min_interval=1.1, extra_headers=gh_headers)
+            if live
+            else _offline_github_transport(s)
+        )
+        result.alerts = run_alert_cycle(
+            factory,
+            s,
+            github_adapter=GithubSignalAdapter(gh_transport),
+            webhook_url=webhook_url,
+            run_id=run_id,
+        )
+    except Exception as exc:  # noqa: BLE001
+        result.errors.append(f"alert_cycle: {exc}")
+        log.error("cycle.alert_failed", error=str(exc), run_id=run_id)
+
     return result
+
+
+def _offline_github_transport(settings: Settings) -> HttpTransport:
+    fix = settings.repo_root / "tests" / "fixtures"
+
+    def fx(rel: str) -> str:
+        return (fix / rel).read_text(encoding="utf-8")
+
+    from ..sources.base import StaticTransport
+
+    return StaticTransport({"search/repositories": fx("community/gh_search_splam.json")})

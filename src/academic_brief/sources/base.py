@@ -78,6 +78,7 @@ class RateLimitedTransport:
         timeout: float = 30.0,
         sleeper=time.sleep,
         clock=time.monotonic,
+        extra_headers: dict[str, str] | None = None,
     ):
         self._min_interval = min_interval
         self._max_retries = max_retries
@@ -85,6 +86,7 @@ class RateLimitedTransport:
         self._sleep = sleeper
         self._clock = clock
         self._last_request_at = 0.0
+        self._extra_headers = {"User-Agent": "academic-brief-agent/0.1"} | (extra_headers or {})
 
     def _throttle(self) -> None:
         elapsed = self._clock() - self._last_request_at
@@ -109,13 +111,7 @@ class RateLimitedTransport:
             for attempt in range(self._max_retries + 1):
                 self._throttle()
                 try:
-                    conn.request(
-                        "GET",
-                        path,
-                        headers={
-                            "User-Agent": "academic-brief-agent/0.1 (research digest; contact: local)"
-                        },
-                    )
+                    conn.request("GET", path, headers=self._extra_headers)
                     resp = conn.getresponse()
                     body = resp.read().decode("utf-8", errors="replace")
                     headers = {k.lower(): v for k, v in resp.getheaders()}
