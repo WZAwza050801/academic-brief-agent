@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 学术快报每日定时（H1）。
+     安装：见 docs/runbooks/daily-scheduling.md（脚本 scripts/install_launchd.sh）。
+     时间：每天 08:00 本地时间；睡眠错过会在唤醒后补跑一次（launchd 语义）。 -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.academic-brief.daily</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/uv</string>
+        <string>run</string>
+        <string>python</string>
+        <string>scripts/run_scheduled.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/yongganniuniu/Desktop/academic-brief-agent</string>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/yongganniuniu/Desktop/academic-brief-agent/local_output/logs/daily-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/yongganniuniu/Desktop/academic-brief-agent/local_output/logs/daily-launchd.err.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>HOME</key>
+        <string>/Users/yongganniuniu</string>
+    </dict>
+</dict>
+</plist>

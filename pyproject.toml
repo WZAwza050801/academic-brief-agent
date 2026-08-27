@@ -43,4 +43,5 @@ src = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = [".", "scripts"]
 markers = ["integration: needs a reachable PostgreSQL"]

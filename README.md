@@ -69,4 +69,7 @@ uv run pytest tests/integration -q        # 需要本地 PostgreSQL
 # 5. 每日快报全链（离线演示；.env 配 FEISHU_WEBHOOK_URL 后真实发送）
 uv run python scripts/run_daily.py --offline
 # 产物：local_output/site/daily-<date>.html
+
+# 6. 每日 08:00 自动运行（launchd 定时；详见 docs/runbooks/daily-scheduling.md）
+./scripts/install_launchd.sh install
 ```

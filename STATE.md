@@ -74,7 +74,7 @@
 | E Agent | 供应商接口、A–E 五个 Agent、Harness 受限插件 | ⬜ |
 | F 排序与社区 | 排序特征、GitHub/OpenReview 信号、提醒门禁 | 🔄 F1 规则预筛+多标签+P@10 评测完成 |
 | G 快报与发布 | Digest 协议、组装、HTML/飞书/邮件、幂等 | ✅ 日报/HTML/飞书/幂等闭环（邮件反馈待 Phase 6） |
-| H 运行与质量 | Prefect flows、监控、门禁、runbook | ⬜ |
+| H 运行与质量 | Prefect flows、监控、门禁、runbook | 🔄 H1 调度完成（flow+launchd+runbook） |
 
 ## 下一个里程碑（§26）
 
