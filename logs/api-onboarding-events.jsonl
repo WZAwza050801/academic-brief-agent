@@ -27,3 +27,4 @@
 {"ts": "2026-08-27T00:00:00Z", "event": "awaiting_user", "provider": "springer_nature", "detail": "needs human action", "actor": "ash"}
 {"ts": "2026-08-27T01:00:00Z", "event": "verified", "provider": "unpaywall", "detail": "email confirmed by boss; HTTP 200 is_oa=true", "actor": "ash"}
 {"ts": "2026-08-27T01:00:00Z", "event": "still_blocked", "provider": "youcom", "detail": "403 persists with VPN -> key/account-side issue, not region; browser review required", "actor": "ash"}
+{"ts": "2026-08-27T02:00:00Z", "event": "verified", "provider": "youcom", "detail": "root cause: legacy host api.ydc-index.io rejects new-platform keys; correct base api.you.com/v1/search returned 200", "actor": "ash"}
