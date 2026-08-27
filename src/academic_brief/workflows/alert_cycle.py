@@ -45,6 +45,19 @@ _TAVILY: object | None = None
 _TAVILY_LOADED = False
 
 
+def build_s2_adapter():
+    """Semantic Scholar 引用信号（匿名可用；S2_API_KEY 可选）。
+    由生产调用方构造注入；测试传 None 或 fixture 适配器（§5.2 离线）。"""
+    import os
+
+    from ..sources.base import RateLimitedTransport
+    from ..sources.s2_signals import SemanticScholarAdapter
+
+    key = os.environ.get("S2_API_KEY")
+    headers = {"x-api-key": key} if key else None
+    return SemanticScholarAdapter(RateLimitedTransport(min_interval=1.05, extra_headers=headers))
+
+
 def _get_tavily_adapter():
     """惰性单例：TAVILY_API_KEY 存在才启用（§5.1C 结果只进 community_items）。"""
     global _TAVILY, _TAVILY_LOADED
@@ -154,6 +167,7 @@ def run_alert_cycle(
     session_factory: sessionmaker[Session],
     settings: Settings | None = None,
     github_adapter: GithubSignalAdapter | None = None,
+    s2_adapter=None,
     webhook_url: str | None = None,
     poster: Poster | None = None,
     run_id: str | None = None,
@@ -199,6 +213,43 @@ def run_alert_cycle(
             else:
                 community = no_signal_score()
 
+            # 1a2) Semantic Scholar 引用信号（§9.1 学术侧速度）
+            citation_score = None
+            if s2_adapter is not None and work.canonical_doi:
+                try:
+                    from ..ranking.community import score_citations
+
+                    cite_obs = s2_adapter.observe_for_doi(work.canonical_doi)
+                except Exception as exc:  # noqa: BLE001 - 信号源故障不阻塞
+                    log.warning("alert.s2_failed", error=str(exc), run_id=run_id)
+                    cite_obs = None
+                if cite_obs is not None:
+                    citation_score = score_citations(
+                        cite_obs.citation_count,
+                        cite_obs.influential_citation_count,
+                        cite_obs.publication_date,
+                        now,
+                    )
+                    cite_payload = cite_obs.to_community_payload(now)
+                    with session_factory() as session:
+                        fresh_c = session.get(Work, work.id)
+                        if fresh_c is not None:
+                            session.add(
+                                CommunityItem(
+                                    source=cite_payload["source"],
+                                    external_id=cite_payload["external_id"],
+                                    work_id=fresh_c.id,
+                                    observed_at=now,
+                                    window_hours=str(cite_payload["window_hours"]),
+                                    raw_value=cite_payload["raw_value"],
+                                    normalized_value=str(citation_score.score),
+                                    evidence_url=cite_payload["evidence_url"],
+                                    confidence=cite_payload["confidence"],
+                                )
+                            )
+                            session.commit()
+                    report.observed_signals += 1
+
             # 1b) Tavily 网页信号（env 门控；双源印证 §9.3）
             tavily_confirmed = False
             tavily_adapter = _get_tavily_adapter()
@@ -230,10 +281,21 @@ def run_alert_cycle(
                                 )
                             session.commit()
                     report.observed_signals += len(tavily_payloads)
-            if tavily_confirmed:
-                from ..ranking.community import apply_cross_source_confirmation
+            # 多源合并（§9.3）：最强源 + ≥2 源印证加分
+            from ..ranking.community import combine_signals
 
-                community = apply_cross_source_confirmation(community)
+            observed_sources = (
+                (1 if obs is not None else 0)
+                + (1 if citation_score is not None else 0)
+                + (1 if tavily_confirmed else 0)
+            )
+            community = combine_signals(
+                community if obs is not None else None,
+                citation_score,
+                confirmed=observed_sources >= 2,
+            )
+            if community.score == 0.0 and citation_score is None:
+                community = no_signal_score()
 
             # 2) 分析 + 门禁（需要 session 查重）
             with session_factory() as session:

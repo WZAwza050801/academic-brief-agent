@@ -10,7 +10,7 @@
 | arXiv | A 论文主索引 | 预印本 | ✅ 同上（arxiv-atom.v1） |
 | OpenAlex | A 论文主索引 | 元数据补全 / ID 映射 | ✅ enricher（openalex-work-json.v1） |
 | Crossref | A 论文主索引 | DOI 元数据 | ✅ enricher（crossref-work-json.v1） |
-| OpenReview | A/B | 会议评审与讨论信号 | 未接入（Epic F3） |
+| OpenReview | A/B | 会议评审与讨论信号 | ❌ 被封（bot-challenge 403）→ DBLP 替代会议覆盖 |
 | 顶刊 RSS / 目录页 / 会议页 | B 直连 | 补漏、Early Access | 未接入 |
 | GitHub | 社区信号 | star/fork 速度、issue、作者关联可信度 | 未接入（Epic F2） |
 | Tavily | C 增强 | 实时网页、代码与社区信息发现 | ✅ tavily-search.v1（key 已配，双源印证） |
@@ -32,3 +32,24 @@
 运行期状态存 `source_state` 表（cursor / last_success_at / consecutive_failures / last_error，
 migration 0002）；发现工作流对单来源故障隔离（§21 验收三）。
 夹具：`tests/fixtures/sources/`（2026-08-27 抓取，更新即接受 API 变更）。
+
+## 社区信号源（§9）
+
+| 来源 | 信号 | 状态 |
+|---|---|---|
+| GitHub | star/fork 速度、维护状态 | ✅ github-repos.v1 |
+| Semantic Scholar | 引用速度（引用/月龄+高影响引用，§9.1 指定源） | ✅ s2-citations.v1 |
+| Tavily | 代码/讨论网页信号（双源印证） | ✅ tavily-search.v1 |
+| OpenCitations | 引用网络 | ⏸ 本机 403 待恢复（S2 已覆盖该缺口） |
+
+## 会议覆盖（§5.1B）
+
+| 来源 | 用途 | 状态 |
+|---|---|---|
+| DBLP | MICCAI/NeurIPS 等会议论文发现（OpenReview 被封后） | ✅ dblp-publ.v1，live 19 篇入库 |
+
+## 已评估未接入（§26 纪律：评测线前不批量）
+
+Zenodo/DataCite（数据集可用性信号）、Exa（语义搜索/相似论文）、Firecrawl（无 RSS
+页面抓取 §5.1B）、ClinicalTrials（试验证据）、ROR（机构消歧）——评估与排期见
+config/api_registry.yaml；Linkup/SerpAPI 为 Tavily 冗余备份，不接。

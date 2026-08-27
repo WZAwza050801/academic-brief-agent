@@ -51,6 +51,7 @@ def _offline_transports(settings: Settings) -> tuple[HttpTransport, HttpTranspor
             "rest/search": fx("sources/europepmc_search.json"),
             "export.arxiv.org": fx("sources/arxiv_query.xml"),
             "api.biorxiv.org/details": fx("sources/biorxiv_details.json"),
+            "publ/api": fx("sources/dblp_publ.json"),
         }
     )
     fulltext = StaticTransport(
@@ -68,11 +69,15 @@ def _live_transports() -> tuple[HttpTransport, HttpTransport]:
 
 
 def _discovery_adapters(transport: HttpTransport) -> list:
+    from ..sources.dblp import DblpAdapter
+
     return [
         PubMedAdapter(transport, query=LIVE_QUERY, retmax=20),
         EuropePmcAdapter(transport, query=LIVE_QUERY, pagesize=20),
         ArxivAdapter(transport, search_query='all:"splice site"', max_results=20),
         BiorxivAdapter(transport),
+        # §5.1B 会议覆盖（OpenReview 被封后的现实来源）
+        DblpAdapter(transport, query="medical image segmentation deep learning", hits=15),
     ]
 
 
@@ -188,10 +193,13 @@ def run_full_daily_cycle(
             if live
             else _offline_github_transport(s)
         )
+        from .alert_cycle import build_s2_adapter
+
         result.alerts = run_alert_cycle(
             factory,
             s,
             github_adapter=GithubSignalAdapter(gh_transport),
+            s2_adapter=build_s2_adapter() if live else None,  # 离线不打真实 S2
             webhook_url=webhook_url,
             run_id=run_id,
         )

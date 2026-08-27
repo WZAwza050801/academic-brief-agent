@@ -134,10 +134,7 @@ biorxiv:
   tested: "2026-08-27 details HTTP 200"
   notes:
     - 适配器 biorxiv-details-json.v1 上线
-opencitations:
-  display_name: "OpenCitations"
-  category: "citation_network"
-  status: "VERIFIED_NO_AUTH"
+\1"BLOCKED_PENDING"
   official_docs: "https://opencitations.net/index/api/v2"
   auth_type: "none"
   pricing: "free, token recommended later"
@@ -154,10 +151,7 @@ clinicaltrials:
   pricing: "free"
   rate_limit: "~10 rps cap"
   tested: "2026-08-27 studies pageSize=1 HTTP 200"
-dblp:
-  display_name: "DBLP"
-  category: "cs_bibliography"
-  status: "VERIFIED_NO_AUTH"
+\1"ADAPTER_LIVE"
   official_docs: "https://dblp.org/faq/How+to+use+the+dblp+search+API.html"
   auth_type: "none"
   pricing: "free"

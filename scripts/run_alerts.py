@@ -45,10 +45,13 @@ def main() -> int:
         headers = {"Authorization": f"Bearer {token}"} if token else None
         transport = RateLimitedTransport(min_interval=1.1, extra_headers=headers)
 
+    from academic_brief.workflows.alert_cycle import build_s2_adapter
+
     report = run_alert_cycle(
         factory,
         settings,
         github_adapter=GithubSignalAdapter(transport),
+        s2_adapter=None if offline else build_s2_adapter(),
         webhook_url=os.environ.get("FEISHU_WEBHOOK_URL"),
         run_id=run_id,
         now=datetime.now(UTC),
