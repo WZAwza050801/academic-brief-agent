@@ -4,6 +4,11 @@ name: main-merge-guard
 # GitHub 免费版私有库无法启用服务端分支保护（classic protection 与 rulesets
 # 均需 Pro/公开仓库）——本工作流是检测绊线：任何直推 main 的 commit 在
 # Actions 里必红并留下审计痕迹。转 Pro/公开后应改用真正的分支保护。
+#
+# 2026-08-28 修复：PR #1–#6 的六次合并推送全部误红——job token 只有
+# pull-requests:read 时，gh pr list --json mergeCommit 走 GraphQL 读
+# commit 对象会报 "Resource not accessible by integration"（需要
+# contents:read）。另加合并索引延迟重试（直推永远不会获得关联，重试安全）。
 
 on:
   push:
@@ -14,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read
+      contents: read # mergeCommit 字段经 GraphQL 读 commit 对象所需
     steps:
       - name: Reject pushes to main that did not arrive via a merged PR
         env:
@@ -21,9 +27,19 @@ jobs:
         run: |
           set -eu
           SHA="${{ github.sha }}"
-          PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --state merged --limit 30 \
-                --json number,mergeCommit \
-                --jq ".[] | select(.mergeCommit.oid == \"$SHA\") | .number" | head -1)
+          PR=""
+          # 合并事件在 API 侧的关联有秒级索引延迟：真合并最多等 ~75s 必命中；
+          # 直推永远不会有关联 PR，重试只是白等，最终仍正确拒绝。
+          for i in 1 2 3 4 5; do
+            PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --state merged --limit 30 \
+                  --json number,mergeCommit \
+                  --jq ".[] | select(.mergeCommit.oid == \"$SHA\") | .number" | head -1)
+            if [ -n "$PR" ]; then
+              break
+            fi
+            echo "no associated merged PR yet (attempt $i); waiting for index..."
+            sleep 15
+          done
           if [ -z "$PR" ]; then
             echo "::error title=Direct push to main::commit $SHA did not arrive via a merged pull request. This repo requires PR review + green CI (S2, docs/review/ADVERSARIAL-REVIEW-2026-08-28.md). Revert it and re-land the change through a PR."
             exit 1
