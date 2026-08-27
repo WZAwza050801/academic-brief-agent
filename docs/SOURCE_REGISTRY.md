@@ -52,4 +52,4 @@ migration 0002）；发现工作流对单来源故障隔离（§21 验收三）�
 
 Zenodo/DataCite（数据集可用性信号）、Exa（语义搜索/相似论文）、Firecrawl（无 RSS
 页面抓取 §5.1B）、ClinicalTrials（试验证据）、ROR（机构消歧）——评估与排期见
-config/api_registry.yaml；Linkup/SerpAPI 为 Tavily 冗余备份，不接。
+config/api_registry.yaml；Linkup/SerpAPI 为 Tavily 后备池（tavily→linkup→serpapi 有序回退，配额韧性；sources/search_pool.py）。
