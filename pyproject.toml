@@ -24,6 +24,8 @@ dev = [
     "pytest-asyncio>=0.24",
     "ruff>=0.8",
     "mypy>=1.13",
+    "jsonschema>=4.23",
+    "types-jsonschema>=4.26.0.20260518",
 ]
 
 [build-system]
@@ -39,3 +41,4 @@ src = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["integration: needs a reachable PostgreSQL"]

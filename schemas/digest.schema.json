@@ -43,7 +43,7 @@
       "type": "object",
       "required": ["paper_brief"],
       "properties": {
-        "paper_brief": { "$ref": "paper-brief.schema.json" },
+        "paper_brief": { "$ref": "academic-brief/schemas/paper-brief.schema.json" },
         "tier": { "enum": ["featured", "topic", "scan"], "description": "重点/分专题/扫一眼" },
         "reason_selected": { "type": ["string", "null"] }
       }

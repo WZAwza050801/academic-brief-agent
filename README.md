@@ -17,8 +17,9 @@ Agent 只负责需要语义判断的环节，全自动发布必须先过机器�
 |---|---|
 | 工程设计 Draft v0.1 | ✅ 2026-08-27（`docs/design/`） |
 | 工作区与仓库骨架 | ✅ 2026-08-27 |
-| Phase 0：骨架与契约（schema / migration / CI / 模拟链路） | ⬜ 下一步 |
-| Phase 1–7 | ⬜ 见设计文档 §21 |
+| Phase 0：骨架与契约（schema / migration / CI / 模拟链路） | ✅ 2026-08-27 |
+| Phase 1：论文发现与规范化（PubMed 等适配器） | ⬜ 下一步 |
+| Phase 2–7 | ⬜ 见设计文档 §21 |
 
 ## 文档入口
 
@@ -43,7 +44,22 @@ academic-brief-agent/
 └── scripts/             运维与一次性脚本
 ```
 
-## 快速开始
+## 快速开始（Phase 0 已通）
 
-Phase 0 完成后在此补全：安装依赖、启动 Docker 栈（PostgreSQL+pgvector、MinIO）、
-用固定论文夹具跑通"发现 → 归一 → 分析 → 核验 → HTML"。
+```bash
+# 1. 本地栈
+cp .env.example .env          # 填入开发密码
+docker compose up -d postgres minio
+
+# 2. 依赖 + 数据库
+uv sync
+uv run alembic upgrade head
+
+# 3. 一键自检（栈健康 + migration + 端到端冒烟出 HTML）
+uv run python scripts/dev_bootstrap.py
+# 产物：local_output/phase0_daily.html
+
+# 4. 测试
+uv run pytest tests/unit -q               # 无外网、无数据库
+uv run pytest tests/integration -q        # 需要本地 PostgreSQL
+```

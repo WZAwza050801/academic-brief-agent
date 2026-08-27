@@ -1,0 +1,43 @@
+{
+  "_comment": "Phase 0 模拟论文夹具：两条来源记录指向同一工作（DOI 相同），用于验证幂等去重（§21 验收第二条）",
+  "source_batch": [
+    {
+      "source_id": "pubmed",
+      "external_id": "40123456",
+      "raw_payload": {
+        "title": "SpliceTransformer: a deep learning model for tissue-specific splice site prediction",
+        "abstract": "We introduce a transformer-based model for predicting tissue-specific splice sites from RNA-seq data, evaluated on GTEx across 49 tissues. Code and models are released.",
+        "canonical_doi": "https://doi.org/10.1038/s41592-026-09999-9",
+        "pmid": "40123456",
+        "pmcid": "PMC9999999",
+        "authors": [
+          {"display_name": "  Alice   Chen ", "orcid": "0000-0002-1825-0097"},
+          {"display_name": "Bob Patel"},
+          {"display_name": "Cara  O'Neill"}
+        ],
+        "venue": {"name": "Nature Methods", "publisher": "Springer Nature"},
+        "work_type": "article",
+        "peer_review_status": "peer_reviewed",
+        "dates": {"published_online_at": "2026-08-26"},
+        "language": "en"
+      }
+    },
+    {
+      "source_id": "europe_pmc",
+      "external_id": "10.1038/s41592-026-09999-9",
+      "raw_payload": {
+        "title": "SpliceTransformer: a deep  learning model for tissue-specific splice site prediction",
+        "canonical_doi": "10.1038/S41592-026-09999-9",
+        "pmcid": "PMC9999999",
+        "authors": [{"display_name": "Alice Chen"}, {"display_name": "Bob Patel"}, {"display_name": "Cara O'Neill"}],
+        "dates": {"published_online_at": "2026-08-26"}
+      }
+    }
+  ],
+  "expected": {
+    "works_count": 1,
+    "source_records_count": 2,
+    "title": "SpliceTransformer: a deep learning model for tissue-specific splice site prediction",
+    "canonical_doi": "10.1038/s41592-026-09999-9"
+  }
+}

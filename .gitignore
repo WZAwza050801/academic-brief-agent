@@ -28,3 +28,6 @@ htmlcov/
 /data/
 /logs/
 *.log
+
+# Phase 0 本地产物（dev_bootstrap / phase0_smoke 生成）
+/local_output/

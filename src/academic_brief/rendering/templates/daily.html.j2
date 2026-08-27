@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ digest['situation_summary'] or '学术快报' }} · {{ digest['generated_at'][:10] }}</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#6b6b6b; --line:#e4e4e4; --accent:#0f5d5d; --bg:#fafaf8; }
+  * { box-sizing: border-box; }
+  body { font-family: "Songti SC","Noto Serif CJK SC",Georgia,serif; color:var(--ink);
+         background:var(--bg); max-width:760px; margin:0 auto; padding:2rem 1.2rem; line-height:1.75; }
+  header { border-bottom:3px double var(--ink); margin-bottom:1.5rem; }
+  h1 { font-size:1.6rem; margin:0.2rem 0; }
+  .meta { color:var(--muted); font-size:.85rem; }
+  .window { font-variant-numeric:tabular-nums; }
+  section.featured { border-left:4px solid var(--accent); padding-left:1rem; margin:1.6rem 0; }
+  h2 { font-size:1.15rem; margin:1.8rem 0 .6rem; }
+  h3 { font-size:1rem; margin:1rem 0 .3rem; }
+  .badge { display:inline-block; font-size:.72rem; padding:.1rem .5rem; border:1px solid var(--line);
+           border-radius:999px; color:var(--muted); margin-right:.4rem; }
+  .badge.preprint { border-color:#b7791f; color:#b7791f; }
+  .confidence { font-size:.78rem; color:var(--muted); }
+  .evidence { font-size:.75rem; color:var(--accent); text-decoration:none; }
+  footer { margin-top:2.5rem; border-top:1px solid var(--line); padding-top:.8rem;
+           font-size:.78rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">生物医学工程 × 深度学习 · 学术快报（自动生成）</div>
+  <h1>{{ digest['situation_summary'] or '每日快报' }}</h1>
+  <div class="meta window">覆盖窗口 {{ digest['coverage_window']['from'][:16].replace('T',' ') }} —
+    {{ digest['coverage_window']['to'][:16].replace('T',' ') }}（UTC）·
+    生成于 {{ digest['generated_at'][:16].replace('T',' ') }}</div>
+</header>
+
+{% for item in digest['items'] if item.tier == 'featured' %}
+<section class="featured">
+  <div>
+    {% if item.paper_brief.publication_status == 'preprint' %}<span class="badge preprint">预印本</span>
+    {% elif item.paper_brief.publication_status == 'peer_reviewed' %}<span class="badge">同行评审</span>
+    {% else %}<span class="badge">状态未知</span>{% endif %}
+    {% for t in item.paper_brief.topics %}<span class="badge">{{ t }}</span>{% endfor %}
+  </div>
+  <h2>{{ item.paper_brief.title }}{% if item.paper_brief.title_zh %}<br><span
+      style="font-size:.9rem;font-weight:400;color:var(--muted)">{{ item.paper_brief.title_zh }}</span>{% endif %}</h2>
+  <p><strong>{{ item.paper_brief.one_sentence }}</strong></p>
+  {% if item.paper_brief.why_now %}<p class="meta">为什么现在：{{ item.paper_brief.why_now }}</p>{% endif %}
+  <h3>研究问题</h3><p>{{ item.paper_brief.problem }}</p>
+  <h3>方法</h3><p>{{ item.paper_brief.method }}</p>
+  <h3>数据与评测</h3><p>{{ item.paper_brief.data_and_evaluation }}</p>
+  {% if item.paper_brief.main_findings %}
+  <h3>主要发现</h3>
+  <ul>{% for f in item.paper_brief.main_findings %}
+    <li>{{ f.statement }}{% if f.evidence_ref %} <span class="evidence">[证据 {{ f.evidence_ref[:8] }}]</span>{% endif %}</li>
+  {% endfor %}</ul>
+  {% endif %}
+  {% if item.paper_brief.limitations %}
+  <h3>局限</h3><ul>{% for l in item.paper_brief.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+  {% endif %}
+  <p class="confidence">置信度：{{ item.paper_brief.confidence }} ·
+    {% if item.paper_brief.links.doi_url %}<a href="{{ item.paper_brief.links.doi_url }}">原文</a>{% endif %}
+    {% if item.paper_brief.links.code_url %} · <a href="{{ item.paper_brief.links.code_url }}">代码</a>{% endif %}</p>
+</section>
+{% endfor %}
+
+{% if digest['topic_sections'] %}
+{% for sec in digest['topic_sections'] %}
+<h2>{{ sec.title or sec.topic_id }}</h2>
+<ul>{% for item in sec.entries %}
+  <li>{{ item.paper_brief.title }} — {{ item.paper_brief.one_sentence }}</li>
+{% endfor %}</ul>
+{% endfor %}
+{% endif %}
+
+<footer>
+  {{ digest['auto_generated_notice'] }}<br>
+  模板 {{ digest['provenance'].template_version }} · schema {{ digest['provenance'].schema_version }} ·
+  模型 {{ digest['provenance'].model_versions.analysis }}
+</footer>
+</body>
+</html>
