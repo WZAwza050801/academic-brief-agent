@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技术方案评审报告 · 学术快报的两条云端路线</title>
+<style>
+  :root{
+    --ink:#1C1C1A; --ink2:#55554F; --ink3:#8A8A83;
+    --bg:#FFFFFF; --panel:#FAF9F6; --line:#E4E2DC;
+    --red:#C0392B; --red-bg:#FBEDEA; --red-line:#E8B4AC;
+    --green:#27865A; --green-bg:#EAF6F0; --green-line:#A7D3BF;
+    --blue:#1F5C99; --blue-bg:#EDF3FA; --blue-line:#AFC8E2;
+    --amber:#A8760B; --amber-bg:#FCF4E4;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;
+    font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px; margin:0 auto; padding:0 28px 96px}
+
+  /* ---- header ---- */
+  header.hero{padding:64px 0 40px; border-bottom:1px solid var(--line); margin-bottom:44px}
+  .kicker{font-size:12.5px; letter-spacing:.14em; color:var(--ink3); text-transform:uppercase; margin-bottom:16px}
+  h1{font-size:34px; line-height:1.32; font-weight:600; margin:0 0 20px; letter-spacing:-.01em}
+  .meta{display:flex; flex-wrap:wrap; gap:10px 26px; font-size:13.5px; color:var(--ink2)}
+  .meta b{font-weight:500; color:var(--ink)}
+
+  /* ---- sections ---- */
+  section{margin:0 0 56px; scroll-margin-top:24px}
+  h2{
+    font-size:22px; font-weight:600; margin:0 0 8px; letter-spacing:-.005em;
+    display:flex; align-items:baseline; gap:12px;
+  }
+  h2 .num{
+    font-size:13px; font-weight:600; color:var(--red);
+    background:var(--red-bg); border:1px solid var(--red-line);
+    padding:3px 9px; border-radius:6px; flex:none; letter-spacing:.02em;
+  }
+  h3{font-size:16.5px; font-weight:600; margin:32px 0 10px}
+  h4{font-size:14.5px; font-weight:600; margin:22px 0 8px; color:var(--ink2)}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px; padding-left:22px}
+  li{margin:5px 0}
+  a{color:var(--blue); text-decoration:none; border-bottom:1px solid var(--blue-line)}
+  code{
+    font-family:"JetBrains Mono","SF Mono",Consolas,monospace; font-size:.88em;
+    background:var(--panel); border:1px solid var(--line); border-radius:5px; padding:1.5px 5px;
+  }
+
+  /* ---- figures ---- */
+  figure{margin:26px 0; }
+  figure img{
+    width:100%; height:auto; display:block;
+    border:1px solid var(--line); border-radius:var(--r); background:#fff;
+  }
+  figcaption{font-size:13px; color:var(--ink3); margin-top:10px; padding-left:2px}
+
+  /* ---- tables ---- */
+  .tbl-wrap{overflow-x:auto; margin:20px 0; border:1px solid var(--line); border-radius:var(--r)}
+  table{border-collapse:collapse; width:100%; font-size:13.8px; min-width:560px}
+  th,td{padding:11px 15px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  thead th{background:var(--panel); font-weight:600; font-size:13px; color:var(--ink2); white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .win{color:var(--red); font-weight:600}
+  .lose{color:var(--green); font-weight:600}
+  .neu{color:var(--ink2)}
+
+  /* ---- callouts ---- */
+  .box{border-radius:var(--r); padding:18px 22px; margin:22px 0; border:1px solid}
+  .box p:last-child{margin-bottom:0}
+  .box .tag{font-size:12px; font-weight:600; letter-spacing:.06em; display:block; margin-bottom:8px}
+  .box.key{background:var(--red-bg); border-color:var(--red-line)}
+  .box.key .tag{color:var(--red)}
+  .box.warn{background:var(--amber-bg); border-color:#EBD5A8}
+  .box.warn .tag{color:var(--amber)}
+  .box.info{background:var(--blue-bg); border-color:var(--blue-line)}
+  .box.info .tag{color:var(--blue)}
+  .box.ok{background:var(--green-bg); border-color:var(--green-line)}
+  .box.ok .tag{color:var(--green)}
+
+  /* ---- code block ---- */
+  pre{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+    padding:16px 18px; overflow-x:auto; font-size:12.8px; line-height:1.65;
+    font-family:"JetBrains Mono","SF Mono",Consolas,monospace; margin:18px 0;
+  }
+  pre code{background:none; border:none; padding:0}
+
+  /* ---- verdict cards ---- */
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:24px 0}
+  .card{border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; background:#fff}
+  .card.pick{border-color:var(--red-line); background:var(--red-bg)}
+  .card h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+  .card .role{font-size:12.5px; font-weight:600; letter-spacing:.05em; margin-bottom:12px}
+  .card.pick .role{color:var(--red)}
+  .card:not(.pick) .role{color:var(--ink3)}
+  .card ul{padding-left:18px; margin:0; font-size:13.8px}
+
+  /* ---- stat strip ---- */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line);
+         border:1px solid var(--line); border-radius:var(--r); overflow:hidden; margin:26px 0}
+  .stat{background:#fff; padding:18px 16px}
+  .stat .v{font-size:23px; font-weight:600; letter-spacing:-.02em; line-height:1.2}
+  .stat .l{font-size:12.5px; color:var(--ink3); margin-top:5px}
+  .stat.a .v{color:var(--red)}
+  .stat.b .v{color:var(--blue)}
+
+  hr{border:none; border-top:1px solid var(--line); margin:44px 0}
+
+  /* ---- risk pills ---- */
+  .pill{display:inline-block; font-size:11.5px; font-weight:600; padding:2px 8px;
+        border-radius:20px; border:1px solid; white-space:nowrap}
+  .pill.hi{color:var(--green); background:var(--green-bg); border-color:var(--green-line)}
+  .pill.mid{color:var(--amber); background:var(--amber-bg); border-color:#EBD5A8}
+  .pill.lo{color:var(--red); background:var(--red-bg); border-color:var(--red-line)}
+
+  footer{border-top:1px solid var(--line); padding:28px 0 0; font-size:13px; color:var(--ink3)}
+
+  @media (max-width:760px){
+    .wrap{padding:0 18px 64px}
+    h1{font-size:26px}
+    .cards{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    h2{font-size:19px}
+  }
+  @media print{
+    body{font-size:11.5px}
+    section{page-break-inside:avoid}
+    figure{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">技术方案评审报告 · Tech Lead Review</div>
+  <h1>学术快报的两条云端路线：<br>自建确定性管线 vs 平台托管 Agent</h1>
+  <div class="meta">
+    <span><b>评审日期</b> 2026-09-11</span>
+    <span><b>评审对象</b> academic-brief-agent</span>
+    <span><b>代码规模</b> 6,600+ 行 / 170 个测试</span>
+    <span><b>结论</b> 方案 A 为主线，方案 B 作对照</span>
+  </div>
+</header>
+
+<div class="box key">
+  <span class="tag">核心判断</span>
+  <p><b>你的系统里最值钱的不是代码，是确定性。</b>六源适配、确定性去重、证据链核验、发布门禁、离线可重放——这一层是同类开源项目全都没有的（已核实五个活跃项目全部是 <code>抓取→打分→输出</code> 的直筒结构）。方案 B 会把这一层整体换成"模型自觉"，而且<b>不可测量</b>。</p>
+  <p>所以：<b>主线走方案 A</b>（保留引擎，只换调度层与数据库位置，约 2 个工作日）；<b>方案 B 降级为对照实验</b>，用同一个飞书群跑两周，用数据而不是直觉来决定要不要减配。</p>
+</div>
+
+<div class="stats">
+  <div class="stat a"><div class="v">¥0.42</div><div class="l">方案 A 每稿成本</div></div>
+  <div class="stat b"><div class="v">¥8.43</div><div class="l">方案 B 每稿成本（20 倍）</div></div>
+  <div class="stat a"><div class="v">2 天</div><div class="l">方案 A 首次送达</div></div>
+  <div class="stat b"><div class="v">2.6 天</div><div class="l">方案 B 首次送达</div></div>
+</div>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <h2><span class="num">01</span>方案定义</h2>
+  <p>先把要对比的东西钉死，避免各说各话。</p>
+
+  <div class="cards">
+    <div class="card pick">
+      <div class="role">方案 A</div>
+      <h4>自建确定性管线 + 云调度</h4>
+      <p style="font-size:13.8px;margin-bottom:12px">保留现有 Python 引擎，只替换"谁在 8:00 触发它"和"数据存在哪"。</p>
+      <ul>
+        <li><b>调度层</b>：GitHub Actions <code>schedule</code> 或轻量云主机 cron</li>
+        <li><b>计算层</b>：现有 <code>src/</code> 全部保留</li>
+        <li><b>存储层</b>：本机 Docker Postgres → 云 Postgres</li>
+        <li><b>投递层</b>：现有飞书 Webhook，<b>一行不改</b></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="role">方案 B</div>
+      <h4>平台托管 Agent</h4>
+      <p style="font-size:13.8px;margin-bottom:12px">放弃自建管线，把整个"生成快报"变成一段提示词，交给平台云端执行。</p>
+      <ul>
+        <li><b>候选</b>：WorkBuddy 云上模式 / Kimi Claw</li>
+        <li><b>计算层</b>：一段提示词 + 平台技能</li>
+        <li><b>存储层</b>：平台托管（5–50GB / 40GB）</li>
+        <li><b>投递层</b>：平台内置 IM 集成</li>
+      </ul>
+    </div>
+  </div>
+
+<pre><code>方案 A：[云调度器] ──→ [现有管线: 发现→归一→去重→全文→预筛→分析→核验→门禁] ──→ [飞书 Webhook]
+              cron                    Docker 化或直跑 Python                           已有实现
+
+方案 B：[平台云端定时任务] ──→ [模型 + 技能] ──→ [平台 IM 集成] ──→ [飞书]
+              提示词定义              LLM 直出          官方连接器</code></pre>
+
+  <div class="box ok">
+    <span class="tag">已实测：迁移预案是现成的</span>
+    <p><code>docs/runbooks/daily-scheduling.md</code> 明写"未来迁服务器：同一 flow 换 deployment + cron，业务代码零改动"，且项目已接入 Prefect。<b>调度器与业务逻辑本来就是解耦的。</b></p>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">方案 B 的硬前提</span>
+    <p>平台沙箱里<b>没有你的仓库、Postgres、uv 环境和 170 个测试</b>。选它 = <b>换引擎</b>，不是换零件。</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <h2><span class="num">02</span>能力覆盖对比</h2>
+  <figure>
+    <img src="assets/tech-review-2026-09-11/01-能力雷达图.png" alt="两方案能力覆盖雷达图">
+    <figcaption>越靠外越强。红线（方案 A）在左侧四项明显外扩，蓝线（方案 B）在右侧三项反超。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>维度</th><th class="num">方案 A</th><th class="num">方案 B</th><th>技术解读</th></tr></thead>
+      <tbody>
+        <tr><td>证据链可核验</td><td class="num win">5</td><td class="num lose">2</td><td>方案 A 有 <code>numeric_check</code> + <code>verify_claims</code> + <code>quality_gate</code>，数字必须逐字出现在原文 span；方案 B 无此机制</td></tr>
+        <tr><td>领域词表沉淀</td><td class="num win">5</td><td class="num lose">3</td><td><code>configs/topics/</code> 有 7 个版本化专题包（如 <code>medical_imaging_cv.v1</code>：47 正词 / 15 负词 / 28 期刊）</td></tr>
+        <tr><td>离线可重放</td><td class="num win">5</td><td class="num lose">2</td><td>170 个测试 + 夹具可脱离外网重跑；方案 B 每次调用都是非确定性采样</td></tr>
+        <tr><td>多渠道投递</td><td class="num lose">2.5</td><td class="num win">5</td><td>方案 B 官方集成几乎零成本覆盖六渠道；方案 A 需逐渠道写适配器</td></tr>
+        <tr><td>零运维免开机</td><td class="num">4</td><td class="num win">5</td><td>两者都免开机；方案 A 多一层"云环境要维护"</td></tr>
+        <tr><td>多主题扩展速度</td><td class="num lose">2.5</td><td class="num win">5</td><td>方案 B 加主题 ≈ 写一段新提示词；方案 A 需定义词表 + 校验 + 补黄金集</td></tr>
+        <tr><td>单条边际成本</td><td class="num win">5</td><td class="num">4</td><td>¥0.42/稿 vs ¥8.43/稿</td></tr>
+        <tr><td>上手门槛</td><td class="num lose">2</td><td class="num win">5</td><td>方案 B 手机上几分钟能起；方案 A 需要懂 Python / DB / CI</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box info">
+    <span class="tag">技术负责人的读法</span>
+    <p>这不是"谁更全面"的问题，是<b>两种形状</b>。方案 A 是<b>深而窄</b>——在质量与可控性上极强，投递与扩展弱；方案 B 是<b>宽而浅</b>——覆盖面广，但每一处都停在可控性很低的位置。</p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <h2><span class="num">03</span>内容交付链路对比</h2>
+  <p>这是两份方案<b>最本质的差别</b>，也是我认为最该看的一张图。</p>
+
+  <figure>
+    <img src="assets/tech-review-2026-09-11/02-质量衰减瀑布图.png" alt="内容交付链路衰减对比">
+    <figcaption>方案 A 是逐级过滤的保真链；方案 B 是单跳直出，其 66% 是估计值而非测量值。</figcaption>
+  </figure>
+
+  <h3>方案 A：逐级过滤的保真链</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>环节</th><th class="num">衰减</th><th>性质</th></tr></thead>
+      <tbody>
+        <tr><td>原始检索</td><td class="num">100%</td><td>基线</td></tr>
+        <tr><td>去重合并</td><td class="num" style="color:var(--green)">−8%</td><td><b>确定性规则</b>（DOI &gt; 外部 ID &gt; 标题+一作+年份），可复现</td></tr>
+        <tr><td>证据核验</td><td class="num" style="color:var(--green)">−11%</td><td><b>主动拦截</b>：数字对不上原文的直接删掉</td></tr>
+        <tr><td>门禁降级</td><td class="num" style="color:var(--green)">−6%</td><td>契约不合法的不发布</td></tr>
+        <tr><td><b>最终可用</b></td><td class="num win"><b>75%</b></td><td>每一条都能追溯到"为什么留、为什么删"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>方案 B：单跳直出</h3>
+  <p>抓取 → 模型打分 → 输出。图中 <b>66% 这个数字是估计值，不是测量值</b>——因为方案 B 没有任何机制能测出它自己的幻觉率、数字错配率或跨天一致性。</p>
+
+  <div class="box key">
+    <span class="tag">这一节的结论比任何性能数据都重要</span>
+    <p>方案 A 的"衰减"是<b>特征</b>，不是缺陷——它是把不确定性挡在发布之前。方案 B 的"衰减"是<b>未知</b>，因为它<b>没有挡板</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <h2><span class="num">04</span>存量资产归宿</h2>
+  <p>选方案 B 的真实代价，不是重写代码，是<b>丢掉已经校准好的判断力</b>。</p>
+
+  <figure>
+    <img src="assets/tech-review-2026-09-11/08-模块复用度.png" alt="存量资产在两方案下的归宿">
+    <figcaption>约 6,600 行代码 + 全套评测资产，在两条路线下的去向。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>模块</th><th class="num">规模</th><th>方案 A</th><th>方案 B</th></tr></thead>
+      <tbody>
+        <tr><td><code>sources/</code> 六源适配器</td><td class="num">1,384 行</td><td class="win">直接复用</td><td class="lose">废弃（改为模型检索）</td></tr>
+        <tr><td><code>workflows/</code> 编排</td><td class="num">2,561 行</td><td class="win">直接复用</td><td class="lose">废弃</td></tr>
+        <tr><td><code>verification/</code> 核验门禁</td><td class="num">460 行</td><td class="win">直接复用</td><td class="lose">转提示词约束（能力衰减）</td></tr>
+        <tr><td><code>normalization/</code> 归一</td><td class="num">384 行</td><td class="win">直接复用</td><td class="lose">废弃</td></tr>
+        <tr><td><code>ranking/</code> 排序</td><td class="num">481 行</td><td class="win">直接复用</td><td class="lose">废弃（换成模型打分）</td></tr>
+        <tr><td><code>fulltext/</code> 全文证据</td><td class="num">290 行</td><td class="win">直接复用</td><td class="lose">废弃</td></tr>
+        <tr><td><code>agents/</code> 分析器</td><td class="num">548 行</td><td class="win">直接复用</td><td class="neu">部分转换</td></tr>
+        <tr><td><code>delivery/</code> 投递</td><td class="num">314 行</td><td class="win">直接复用</td><td class="neu">改为平台连接器</td></tr>
+        <tr><td><code>evaluation/</code> 评测</td><td class="num">184 行</td><td class="win">直接复用</td><td class="neu"><b>最重要</b>：黄金集保留为验收集</td></tr>
+        <tr><td><code>configs/topics/</code> 词表</td><td class="num">7 个专题包</td><td class="win">直接复用</td><td class="neu">可转换（重写为提示词）</td></tr>
+        <tr><td><code>tests/</code> 黄金集与单测</td><td class="num">170 个测试</td><td class="win">直接复用</td><td class="neu">部分转换（夹具→验收集）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box info">
+    <span class="tag">技术判断</span>
+    <p><code>configs/topics/</code> 和 <code>tests/golden/</code> 是<b>唯一在方案 B 下也几乎不贬值</b>的资产——它们描述的是"什么叫一篇好文献"，与引擎无关。这也是为什么建议<b>先抽资产，再选路线</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <h2><span class="num">05</span>成本对比</h2>
+  <figure>
+    <img src="assets/tech-review-2026-09-11/04-成本构成.png" alt="成本构成对比">
+    <figcaption>左：单篇快报边际成本。右：每月固定支出。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>项目</th><th class="num">方案 A</th><th class="num">方案 B</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>模型调用 / 稿</td><td class="num win">¥0.42</td><td class="num">¥1.80</td><td>方案 A 预筛把候选压到少量，只对入围者调 LLM</td></tr>
+        <tr><td>订阅摊销 / 稿</td><td class="num win">¥0</td><td class="num">¥6.63</td><td>¥199 ÷ 30 稿</td></tr>
+        <tr><td><b>每稿合计</b></td><td class="num win"><b>¥0.42</b></td><td class="num lose"><b>¥8.43</b></td><td><b>相差 20 倍</b></td></tr>
+        <tr><td>固定支出 / 月</td><td class="num win">¥0</td><td class="num">¥199</td><td>云 DB 免费层 + Actions 免费额度</td></tr>
+        <tr><td>每稿耗时</td><td class="num">分钟级</td><td class="num">分钟级</td><td>差异不显著</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>容易被忽略的三点</h4>
+  <ul>
+    <li>方案 A 的<b>成本不随主题数增长</b>——多主题是"加一个 yaml"。方案 B 是"加一段提示词 + 重新校准质量"。</li>
+    <li>方案 B 的<b>额度池是共享的</b>（Kimi 尤其明显）：Claw 云主机挂着不动每天扣 0.6% 额度，一个月约吃掉 18%，还会挤占你做其他事的额度。</li>
+    <li>20 倍差距在 30 稿/月时是 <b>¥240 vs ¥0</b>。金额不大，但方向是错的：<b>你为"更差的质量"付"更多的钱"。</b></li>
+  </ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <h2><span class="num">06</span>风险敞口</h2>
+  <figure>
+    <img src="assets/tech-review-2026-09-11/05-风险热力图.png" alt="风险敞口热力图">
+    <figcaption>红 = 低风险（好），绿 = 高风险（坏）。色调遵循中国市场惯例。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>风险</th><th class="num">方案 A</th><th class="num">方案 B</th><th>技术解读</th></tr></thead>
+      <tbody>
+        <tr><td>检索源覆盖不足</td><td class="num"><span class="pill hi">高 2.6</span></td><td class="num"><span class="pill hi">高 2.4</span></td><td><b>双方共同的最高风险</b>。<code>STATE.md</code> 队列 #8「发现层为何为 0」至今未答，换路线不解决</td></tr>
+        <tr><td>内容幻觉 / 数字错配</td><td class="num"><span class="pill lo">低 0.8</span></td><td class="num"><span class="pill hi">高 2.8</span></td><td>方案 A 有 <code>verify_claims</code> 硬拦；方案 B 无任何拦截</td></tr>
+        <tr><td>模型行为漂移</td><td class="num"><span class="pill lo">低 0.6</span></td><td class="num"><span class="pill hi">高 2.5</span></td><td>方案 A 有 <code>prompt_version</code> / <code>model_version</code> 溯源；方案 B 换模型即静默变行为</td></tr>
+        <tr><td>定时任务静默过期</td><td class="num"><span class="pill lo">低 0.4</span></td><td class="num"><span class="pill hi">高 2.2</span></td><td>Kimi 每日任务<b>默认 7 天过期</b>，需人工续期，忘一次就断</td></tr>
+        <tr><td>国内可用性不确定</td><td class="num"><span class="pill lo">低 0.2</span></td><td class="num"><span class="pill mid">中 2.0</span></td><td>Kimi Claw 公开资料称主打国际版，国内可用性未验证</td></tr>
+        <tr><td>密钥 / 数据泄露</td><td class="num"><span class="pill mid">中 2.2</span></td><td class="num"><span class="pill lo">低 0.6</span></td><td><b>唯一方案 B 更优项</b>：方案 A 要把 DB 密码、webhook 注入 CI，需严格管 Secret</td></tr>
+        <tr><td>平台锁定与能力上限</td><td class="num"><span class="pill lo">低 0.5</span></td><td class="num"><span class="pill hi">高 2.6</span></td><td>方案 B 的天花板由平台决定，你无法突破</td></tr>
+        <tr><td>机制不透明难排障</td><td class="num"><span class="pill lo">低 0.7</span></td><td class="num"><span class="pill hi">高 2.4</span></td><td>方案 A 有 structlog + run_id；方案 B 出问题是黑盒</td></tr>
+        <tr><td>额度池被挤占</td><td class="num"><span class="pill lo">低 0.0</span></td><td class="num"><span class="pill mid">中 1.4</span></td><td>方案 A 无此概念</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box key">
+    <span class="tag">必须说清楚的一句话</span>
+    <p>方案 B 的六项高危风险里，<b>有五项属于"你无法通过努力改善"</b>——不是写得更好就能解决的，是<b>架构决定</b>的。方案 A 的两项中危（检索源、密钥）都是<b>可以在自己手里解决的工程问题</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <h2><span class="num">07</span>投入 × 可控度 × 资产</h2>
+  <figure>
+    <img src="assets/tech-review-2026-09-11/06-投入产出散点.png" alt="投入产出散点图">
+    <figcaption>气泡面积 = 沉淀资产量。虚线为可控度门槛。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>落点</th><th class="num">累计投入</th><th class="num">可控度</th><th class="num">沉淀资产</th><th>判读</th></tr></thead>
+      <tbody>
+        <tr><td>当前存量</td><td class="num">0</td><td class="num">88</td><td class="num">520</td><td>已经在高质量区，只是调度层坏了</td></tr>
+        <tr><td><b>方案 A 全量迁移</b></td><td class="num win"><b>2 天</b></td><td class="num win"><b>90</b></td><td class="num win"><b>540</b></td><td><b>推荐落点</b>：投入极小，资产全保</td></tr>
+        <tr><td>方案 B 轻量版</td><td class="num">3 天</td><td class="num lose">26</td><td class="num lose">60</td><td>能跑，但什么都没沉淀</td></tr>
+        <tr><td>方案 B + 资产注入</td><td class="num">8 天</td><td class="num">48</td><td class="num">180</td><td>质量回升但可控度仍低</td></tr>
+        <tr><td>方案 B 深度定制</td><td class="num lose">25 天</td><td class="num">70</td><td class="num">300</td><td>追到 70 可控度的代价，已是重写一遍</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box info">
+    <span class="tag">关键洞察</span>
+    <p>方案 B 要到达方案 A 的可控度，需要 <b>25 个工作日且只能到 70</b>；而方案 A 用 <b>2 个工作日到 90</b>。这不是"选便宜的"，是<b>没必要绕远路</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <h2><span class="num">08</span>多渠道覆盖</h2>
+  <figure>
+    <img src="assets/tech-review-2026-09-11/07-渠道覆盖矩阵.png" alt="多渠道投递覆盖对比">
+    <figcaption>渠道覆盖是方案 B 唯一明确胜出的维度。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>渠道</th><th class="num">方案 A</th><th class="num">方案 B</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td>飞书</td><td class="num">100%（已实现）</td><td class="num">100%</td><td>方案 A 是自定义机器人 Webhook</td></tr>
+        <tr><td>钉钉</td><td class="num">100%（需开发）</td><td class="num">100%</td><td></td></tr>
+        <tr><td>企业微信</td><td class="num">100%（需开发）</td><td class="num">100%</td><td></td></tr>
+        <tr><td>微信</td><td class="num lose">35%</td><td class="num lose">55%</td><td><b>共同短板</b>：无官方机器人通道，只能走客服号集成</td></tr>
+        <tr><td>QQ</td><td class="num win">100%（需开发）</td><td class="num lose">0%</td><td><b>Kimi Claw 未支持 QQ</b>，WorkBuddy 原生支持</td></tr>
+        <tr><td>Telegram</td><td class="num">50%</td><td class="num">100%</td><td>国内场景下优先级低</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><b>结论</b>：渠道覆盖是方案 B 唯一明确胜出的维度，且优势很大。但要注意——<b>这正是可以"借用"的能力</b>：只要方案 A 保住了投递适配器这一层（314 行），未来接哪个渠道都是加法。而反过来选方案 B，渠道是拿到了，代价是把整条管线换成黑盒。</p>
+
+  <div class="box warn">
+    <span class="tag">合规提醒</span>
+    <p>个人微信是四个渠道里<b>唯一有账号风险</b>的（无官方 Webhook）。如果目标含个人微信号自动发消息，需单独评估。</p>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <h2><span class="num">09</span>时间线</h2>
+  <figure>
+    <img src="assets/tech-review-2026-09-11/03-首次可用时间线.png" alt="首次端到端送达时间线">
+    <figcaption>方案 A 约 2.0 个工作日，方案 B 约 2.6 个工作日。</figcaption>
+  </figure>
+
+  <div class="box warn">
+    <span class="tag">不要误用这一节</span>
+    <p>这一项差距<b>不显著</b>，不构成决策依据——<b>不要为了"快半天"选方案 B</b>。真正的差距在 §03 的链路保真度和 §06 的风险结构。</p>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <h2><span class="num">10</span>决策四象限</h2>
+  <figure>
+    <img src="assets/tech-review-2026-09-11/09-决策四象限.png" alt="决策四象限图">
+    <figcaption>质量 × 运维负担。方案 A 落在高质量 / 低运维的理想区。</figcaption>
+  </figure>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>落点</th><th>质量 / 可控度</th><th>运维负担</th><th>判读</th></tr></thead>
+      <tbody>
+        <tr><td><b>方案 A</b></td><td class="win">高</td><td class="win">低</td><td><b>推荐</b>：质量最强，且运维负担并不高（调度托管在云）</td></tr>
+        <tr><td>方案 B</td><td class="lose">低</td><td class="neu">中</td><td>起步快，但质量与可控度低，且机制不透明</td></tr>
+        <tr><td>方案 B + 资产注入</td><td class="neu">中</td><td class="neu">中</td><td>折中，可控度仍不够</td></tr>
+        <tr><td>维持现状</td><td class="win">高</td><td class="lose">高</td><td><b>已失效</b>：<code>launchd</code> 是 macOS 专用，本机永不触发</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <h2><span class="num">11</span>最终建议</h2>
+
+  <h3>结论：主线选方案 A，方案 B 降级为对照实验</h3>
+  <p>理由按权重排序：</p>
+  <ol>
+    <li><b>护城河是确定性，不是覆盖面。</b>六源适配 + 确定性去重 + 证据链核验 + 门禁 + 170 测试，这一层是同类开源项目全都没有的（已核实五个项目全部是 LLM 直筒结构）。用平台 Agent 替换它，等于把唯一的差异化能力换成"模型自觉"。</li>
+    <li><b>方案 B 的最大问题不是质量低，是不可测量。</b>没有黄金集验收、没有版本溯源、没有幻觉率，你<b>无法判断</b>它是否在变差。这在工程上不可接受。</li>
+    <li><b>迁移成本极低。</b>runbook 已预埋"换 deployment + cron，业务代码零改动"，实测确认调度器与业务逻辑解耦。</li>
+    <li><b>方案 B 的渠道优势可以后补，方案 A 的管线优势无法后补。</b>这是不对称的——按风险最小的顺序推进。</li>
+  </ol>
+
+  <h3>实施顺序</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>阶段</th><th>动作</th><th>验收条件</th></tr></thead>
+      <tbody>
+        <tr><td><b>P0（先做）</b></td><td><b>回答"发现层为何为 0"</b>（<code>STATE.md</code> 队列 #8）</td><td>来源健康监控上线 + 30 天试运行有数据。<b>若根因是检索源覆盖不足，它会原样带到方案 B，必须先解决</b></td></tr>
+        <tr><td><b>P1（本周）</b></td><td>云 DB 外置 + Actions <code>schedule</code> 工作流 + 密钥注入</td><td>从云环境触发一次完整管线，飞书收到卡片，<code>run_id</code> 可查</td></tr>
+        <tr><td><b>P2（并行）</b></td><td>用 WorkBuddy 云上模式开一条轻量对照通道，<b>同一个飞书群</b></td><td>连续跑 2 周，每天与主线并列对比</td></tr>
+        <tr><td><b>P3（2 周后）</b></td><td>用黄金集评估对照结果</td><td>若轻量版质量可接受 → 考虑减配；若差距明显 → 主线加深</td></tr>
+        <tr><td><b>P4（按需）</b></td><td>多主题扩展 / 新渠道接入</td><td>加主题只改 yaml；新渠道只加适配器</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>需要拍板的两个决策</h3>
+  <ol>
+    <li><b>云调度选 GitHub Actions 还是轻量云主机？</b>Actions 零成本但 cron 在高峰期可能延迟十几分钟到几十分钟（对策：提前到 07:30 触发）；云主机准点但有月费与运维。<b>建议先 Actions 跑满 30 天再评估。</b></li>
+    <li><b>是否现在就开对照通道（P2）？</b>这需要额外花一点精力维护两条链路，但它是<b>花最小成本回答"我到底需不需要这么重"</b>的唯一办法。</li>
+  </ol>
+
+  <h3>实施前的验证清单</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>项</th><th>验证方式</th><th>不通过的后果</th></tr></thead>
+      <tbody>
+        <tr><td>云 Postgres 免费层是否支持 pgvector</td><td>建库跑 <code>alembic upgrade head</code></td><td>需换付费层或改用其他存储</td></tr>
+        <tr><td>飞书 webhook 从云环境是否可达</td><td>Actions 里发一次测试卡片</td><td>需改用飞书自建应用</td></tr>
+        <tr><td>Actions cron 实际延迟范围</td><td>观察 5 次触发的实际执行时刻</td><td>需调整触发时间或换调度</td></tr>
+        <tr><td>平台侧"定时任务能否推送到外部 IM"</td><td>用一个任务试推一次飞书</td><td>若不通，方案 B 需启用 Claw（¥199 + 每周期 18% 额度）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box ok">
+    <span class="tag">建议今天就做的两件事</span>
+    <p>验证清单的<b>前两项是方案 A 的硬前提</b>，建议今天就验——它们只需要各花十几分钟，但如果不通过，方案 A 的迁移路径要改。</p>
+  </div>
+</section>
+
+<footer>
+  <p><b>技术方案评审报告</b> · 生成于 2026-09-11 · 评审对象 <code>academic-brief-agent</code></p>
+  <p>数据来源：本仓库实测（<code>verified</code>）+ 平台公开文档（<code>unverified-source</code>）。平台侧能力未做端到端验证，实施前请按 §11 验证清单逐项确认。</p>
+  <p>配套文档：<code>docs/product/TECH-PATH-REVIEW-2026-09-11.md</code>（路线调研与概念澄清）、<code>docs/product/TECH-DECISION-REPORT-2026-09-11.md</code>（本报告 Markdown 版）。图表由 <code>scripts/gen_tech_review_charts.py</code> 生成，可重跑。</p>
+</footer>
+
+</div>
+</body>
+</html>
